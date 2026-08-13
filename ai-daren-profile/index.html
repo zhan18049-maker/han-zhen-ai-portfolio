@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI达人理解 - 达人画像</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', sans-serif; background: linear-gradient(135deg, #f5f7fa 0%, #e8ecf1 100%); min-height: 100vh; color: #1f2329; }
+    
+    .header { background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); padding: 0 24px; height: 64px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 4px 20px rgba(0,0,0,0.15); position: sticky; top: 0; z-index: 100; }
+    .header-left { display: flex; align-items: center; gap: 32px; }
+    .logo { font-size: 20px; font-weight: 700; color: #fff; letter-spacing: 0.5px; }
+    .nav-tabs { display: flex; gap: 8px; }
+    .nav-tab { padding: 8px 20px; color: rgba(255,255,255,0.7); font-size: 14px; cursor: pointer; border-radius: 6px; font-weight: 500; transition: all 0.3s; }
+    .nav-tab:hover { color: #fff; background: rgba(255,255,255,0.1); }
+    .nav-tab.active { color: #fff; background: linear-gradient(135deg, #ff6b6b 0%, #ee5a5a 100%); box-shadow: 0 4px 12px rgba(238,90,90,0.3); }
+    .header-right { display: flex; align-items: center; gap: 16px; }
+    .user-info { display: flex; align-items: center; gap: 8px; color: rgba(255,255,255,0.9); font-size: 14px; }
+    .avatar { width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 600; font-size: 14px; }
+
+    .search-section { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 40px 24px; text-align: center; position: relative; overflow: hidden; }
+    .search-container { max-width: 600px; margin: 0 auto; position: relative; z-index: 1; }
+    .search-title { font-size: 28px; font-weight: 700; color: #fff; margin-bottom: 24px; text-shadow: 0 2px 10px rgba(0,0,0,0.2); }
+    .search-box { display: flex; background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 8px 32px rgba(0,0,0,0.2); transition: transform 0.3s ease; }
+    .search-box:focus-within { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(0,0,0,0.25); }
+    .search-input { flex: 1; border: none; padding: 16px 20px; font-size: 15px; outline: none; color: #1f2329; }
+    .search-btn { background: linear-gradient(135deg, #ff6b6b 0%, #ee5a5a 100%); color: #fff; border: none; padding: 0 28px; font-size: 15px; font-weight: 600; cursor: pointer; transition: all 0.3s ease; }
+    
+    .main-content { max-width: 1400px; margin: 0 auto; padding: 32px 24px; }
+    .profile-header { background: #fff; border-radius: 16px; padding: 32px; margin-bottom: 24px; box-shadow: 0 4px 20px rgba(0,0,0,0.06); display: flex; align-items: center; gap: 24px; position: relative; overflow: hidden; }
+    .profile-header::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: linear-gradient(90deg, #667eea 0%, #764ba2 50%, #ff6b6b 100%); }
+    .kol-avatar { width: 100px; height: 100px; border-radius: 50%; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 36px; font-weight: 700; box-shadow: 0 8px 24px rgba(102,126,234,0.3); flex-shrink: 0; }
+    .kol-info { flex: 1; }
+    .kol-name { font-size: 24px; font-weight: 700; color: #1f2329; margin-bottom: 8px; display: flex; align-items: center; gap: 12px; }
+    .kol-id { font-size: 14px; color: #8f959e; font-weight: 500; background: #f5f7fa; padding: 4px 12px; border-radius: 20px; }
+    .kol-tags { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+    .tag { padding: 6px 14px; border-radius: 20px; font-size: 13px; font-weight: 500; }
+    .tag-primary { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: #fff; }
+    .tag-success { background: #e8f5e9; color: #2e7d32; }
+    .tag-warning { background: #fff3e0; color: #ef6c00; }
+    .tag-info { background: #e3f2fd; color: #1565c0; }
+
+    .section-card { background: #fff; border-radius: 16px; padding: 28px; margin-bottom: 24px; box-shadow: 0 4px 20px rgba(0,0,0,0.06); transition: transform 0.3s; }
+    .section-card:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(0,0,0,0.1); }
+    .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid #f0f2f5; }
+    .section-title { font-size: 18px; font-weight: 700; color: #1f2329; display: flex; align-items: center; gap: 10px; }
+    .section-icon { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+    
+    .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; }
+    .info-item { display: flex; flex-direction: column; gap: 6px; }
+    .info-label { font-size: 13px; color: #8f959e; font-weight: 500; }
+    .info-value { font-size: 15px; color: #1f2329; font-weight: 600; }
+    .info-value.highlight { font-size: 20px; color: #667eea; }
+
+    .tag-cloud { display: flex; flex-wrap: wrap; gap: 10px; }
+    .tag-item { padding: 8px 16px; background: #f5f7fa; border-radius: 20px; font-size: 13px; color: #4a4a4a; transition: all 0.3s; cursor: pointer; border: 1px solid transparent; }
+    .tag-item:hover { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: #fff; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(102,126,234,0.3); }
+    .tag-item.primary { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: #fff; }
+    .tag-item.secondary { background: #e3f2fd; color: #1565c0; }
+    
+    .chart-container { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; }
+    .chart-box { background: #fafbfc; border-radius: 12px; padding: 20px; border: 1px solid #f0f2f5; }
+    .progress-bar { height: 8px; background: #f0f2f5; border-radius: 4px; overflow: hidden; margin: 8px 0; }
+    .progress-fill { height: 100%; border-radius: 4px; transition: width 0.8s ease; }
+    .progress-blue { background: linear-gradient(90deg, #667eea 0%, #764ba2 100%); }
+    .progress-green { background: linear-gradient(90deg, #4caf50 0%, #2e7d32 100%); }
+    .progress-orange { background: linear-gradient(90deg, #ff9800 0%, #ef6c00 100%); }
+    .progress-item { margin-bottom: 16px; }
+    .progress-label { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px; }
+    .progress-value { color: #1f2329; font-weight: 600; }
+    
+    .data-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    .data-table th { background: #fafbfc; color: #8f959e; font-weight: 600; text-align: left; padding: 14px 16px; border-bottom: 1px solid #f0f2f5; font-size: 13px; }
+    .data-table td { padding: 16px; border-bottom: 1px solid #f0f2f5; color: #1f2329; }
+    .product-cell { display: flex; align-items: center; gap: 12px; }
+    .product-img { width: 56px; height: 56px; border-radius: 8px; background: linear-gradient(135deg, #f5f7fa 0%, #e8ecf1 100%); display: flex; align-items: center; justify-content: center; font-size: 24px; border: 1px solid #e8ecf1; }
+    .product-name { font-weight: 600; }
+    .reason-tag { display: inline-block; padding: 4px 12px; border-radius: 4px; font-size: 12px; font-weight: 500; }
+    .reason-hot { background: #ffebee; color: #c62828; }
+    .channel-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+    .channel-tag { padding: 4px 10px; border-radius: 4px; font-size: 12px; font-weight: 500; }
+    .channel-video { background: #e3f2fd; color: #1565c0; }
+    .channel-live { background: #ffebee; color: #c62828; }
+    
+    .two-column { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="header-left">
+      <div class="logo">智相 AI</div>
+      <nav class="nav-tabs">
+        <div class="nav-tab">首页</div>
+        <div class="nav-tab active">AI达人理解</div>
+        <div class="nav-tab">商品洞察</div>
+        <div class="nav-tab">品类分析</div>
+        <div class="nav-tab">数据报表</div>
+      </nav>
+    </div>
+    <div class="header-right">
+      <div class="user-info">
+        <div class="avatar">韩</div>
+        <span>韩珍</span>
+      </div>
+    </div>
+  </header>
+
+  <section class="search-section">
+    <div class="search-container">
+      <h1 class="search-title">🔍 AI达人理解</h1>
+      <div class="search-box">
+        <input type="text" class="search-input" placeholder="请输入达人ID进行搜索..." value="346044015">
+        <button class="search-btn">搜索</button>
+      </div>
+    </div>
+  </section>
+
+  <main class="main-content">
+    <div class="profile-header">
+      <div class="kol-avatar">达</div>
+      <div class="kol-info">
+        <div class="kol-name">美食探店达人小A <span class="kol-id">ID: 346044015</span></div>
+        <div class="kol-tags">
+          <span class="tag tag-primary">头部达人</span>
+          <span class="tag tag-success">MCN签约</span>
+          <span class="tag tag-warning">美食垂类</span>
+          <span class="tag tag-info">直播+短视频</span>
+        </div>
+      </div>
+    </div>
+
+    <section class="section-card">
+      <div class="section-header">
+        <div class="section-title"><div class="section-icon" style="background: #e3f2fd;">👤</div>基础信息</div>
+      </div>
+      <div class="info-grid">
+        <div class="info-item"><span class="info-label">达人性别</span><span class="info-value">女性</span></div>
+        <div class="info-item"><span class="info-label">年龄区间</span><span class="info-value">25-30岁</span></div>
+        <div class="info-item"><span class="info-label">学历水平</span><span class="info-value">本科</span></div>
+        <div class="info-item"><span class="info-label">粉丝数量</span><span class="info-value highlight">1,280.5万</span></div>
+        <div class="info-item"><span class="info-label">达人分层</span><span class="info-value">头部达人 (Top 1%)</span></div>
+        <div class="info-item"><span class="info-label">主营类目</span><span class="info-value">美食/餐饮/零食</span></div>
+        <div class="info-item"><span class="info-label">所属机构</span><span class="info-value">XX传媒集团</span></div>
+      </div>
+    </section>
+
+    <section class="section-card">
+      <div class="section-header">
+        <div class="section-title"><div class="section-icon" style="background: #e8f5e9;">📝</div>内容标签</div>
+      </div>
+      <div class="two-column">
+        <div>
+          <h4 style="font-size: 14px; color: #8f959e; margin-bottom: 16px;">短视频河图标签</h4>
+          <div class="tag-cloud">
+            <span class="tag-item primary">美食探店</span>
+            <span class="tag-item secondary">街头小吃</span>
+            <span class="tag-item">地方特色</span>
+            <span class="tag-item">网红餐厅</span>
+            <span class="tag-item">烘焙甜点</span>
+          </div>
+        </div>
+        <div>
+          <h4 style="font-size: 14px; color: #8f959e; margin-bottom: 16px;">直播河图标签</h4>
+          <div class="tag-cloud">
+            <span class="tag-item primary">美食带货</span>
+            <span class="tag-item secondary">零食推荐</span>
+            <span class="tag-item">厨房好物</span>
+            <span class="tag-item">烹饪教学</span>
+          </div>
+        </div>
+      </div>
+      <div style="margin-top: 24px;">
+        <h4 style="font-size: 14px; color: #8f959e; margin-bottom: 16px;">内容偏好性</h4>
+        <div class="chart-container" style="grid-template-columns: 1fr;">
+          <div class="chart-box">
+            <div class="progress-item">
+              <div class="progress-label"><span>美食探店</span><span class="progress-value">45%</span></div>
+              <div class="progress-bar"><div class="progress-fill progress-blue" style="width: 45%;"></div></div>
+            </div>
+            <div class="progress-item">
+              <div class="progress-label"><span>零食测评</span><span class="progress-value">28%</span></div>
+              <div class="progress-bar"><div class="progress-fill progress-green" style="width: 28%;"></div></div>
+            </div>
+            <div class="progress-item">
+              <div class="progress-label"><span>厨房好物</span><span class="progress-value">9%</span></div>
+              <div class="progress-bar"><div class="progress-fill" style="width: 9%; background: #f44336;"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-card">
+      <div class="section-header">
+        <div class="section-title"><div class="section-icon" style="background: #fff3e0;">🛍️</div>带货商品标签</div>
+      </div>
+      <div class="two-column">
+        <div>
+          <h4 style="font-size: 14px; color: #8f959e; margin-bottom: 16px;">品类偏好性 TOP5</h4>
+          <div class="chart-box">
+            <div class="progress-item">
+              <div class="progress-label"><span>休闲零食</span><span class="progress-value">32%</span></div>
+              <div class="progress-bar"><div class="progress-fill progress-blue" style="width: 32%;"></div></div>
+            </div>
+            <div class="progress-item">
+              <div class="progress-label"><span>方便速食</span><span class="progress-value">24%</span></div>
+              <div class="progress-bar"><div class="progress-fill progress-green" style="width: 24%;"></div></div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <h4 style="font-size: 14px; color: #8f959e; margin-bottom: 16px;">商品价格带偏好性</h4>
+          <div class="chart-box">
+            <div class="progress-item">
+              <div class="progress-label"><span>50-100元</span><span class="progress-value">35%</span></div>
+              <div class="progress-bar"><div class="progress-fill progress-blue" style="width: 35%;"></div></div>
+            </div>
+            <div class="progress-item">
+              <div class="progress-label"><span>20-50元</span><span class="progress-value">28%</span></div>
+              <div class="progress-bar"><div class="progress-fill progress-orange" style="width: 28%;"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-card">
+      <div class="section-header">
+        <div class="section-title"><div class="section-icon" style="background: #ffebee;">💎</div>达人带货商机</div>
+      </div>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>商机名称</th>
+            <th>推荐商品</th>
+            <th>推荐理由</th>
+            <th style="text-align: center;">近7日销量</th>
+            <th>动销偏好场域</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>网红爆品零食</strong></td>
+            <td>
+              <div class="product-cell">
+                <div class="product-img">🍪</div>
+                <div><div class="product-name">芝士夹心饼干</div><div style="font-size: 12px; color: #8f959e;">ID: 89345621</div></div>
+              </div>
+            </td>
+            <td><span class="reason-tag reason-hot">🔥 爆品低达人带货</span></td>
+            <td style="text-align: center;"><span style="font-size: 18px; font-weight: 700; color: #667eea;">28.5万</span></td>
+            <td>
+              <div class="channel-tags">
+                <span class="channel-tag channel-video">短视频</span>
+                <span class="channel-tag channel-live">直播</span>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td><strong>高热速食机会</strong></td>
+            <td>
+              <div class="product-cell">
+                <div class="product-img">🍜</div>
+                <div><div class="product-name">日式拉面组合装</div><div style="font-size: 12px; color: #8f959e;">ID: 76234109</div></div>
+              </div>
+            </td>
+            <td><span class="reason-tag" style="background: #fff3e0; color: #ef6c00;">📈 高热属性低达人</span></td>
+            <td style="text-align: center;"><span style="font-size: 18px; font-weight: 700; color: #667eea;">15.2万</span></td>
+            <td>
+              <div class="channel-tags">
+                <span class="channel-tag channel-live">直播</span>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+  
+  <script>
+    document.querySelector('.search-btn').addEventListener('click', function() {
+      const input = document.querySelector('.search-input');
+      if (input.value.trim()) {
+        this.textContent = '搜索中...';
+        setTimeout(() => { this.textContent = '搜索'; }, 800);
+      }
+    });
+
+    document.querySelectorAll('.nav-tab').forEach(tab => {
+      tab.addEventListener('click', function() {
+        document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+        this.classList.add('active');
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>智相平台 · 品类洞察十期原型</title>
+  <style>
+    :root {
+      --primary: #326BFB;
+      --primary-light: #E8F3FF;
+      --primary-dark: #165DFF;
+      --bg-page: #F2F3F5;
+      --bg-card: #FFFFFF;
+      --bg-dark-sidebar: #121328;
+      --text-primary: #1D1D1F;
+      --text-secondary: rgba(0,0,0,0.65);
+      --text-tertiary: #90949E;
+      --text-white: #FFFFFF;
+      --border: #E5E6EB;
+      --border-light: #F2F3F5;
+      --radius-lg: 16px;
+      --radius-md: 8px;
+      --radius-sm: 6px;
+      --radius-pill: 999px;
+      --shadow-card: 0 1px 2px rgba(0,0,0,0.04);
+      --blue-sea: #326BFB;
+      --red-sea: #F53F3F;
+      --green-sea: #00B42A;
+      --yellow-sea: #FF7D00;
+      --gray-sea: #C9CDD4;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: Inter, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; background: var(--bg-page); color: var(--text-primary); line-height: 1.6; font-size: 14px; }
+
+    .app { display: flex; height: 100vh; overflow: hidden; }
+    .sidebar { width: 240px; background: var(--bg-dark-sidebar); color: var(--text-white); display: flex; flex-direction: column; flex-shrink: 0; }
+    .sidebar-logo { padding: 20px 24px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+    .sidebar-logo h1 { font-size: 20px; font-weight: 700; letter-spacing: 1px; }
+    .sidebar-logo p { font-size: 12px; color: rgba(255,255,255,0.45); margin-top: 4px; }
+    .sidebar-menu { flex: 1; padding: 8px 0; overflow-y: auto; }
+    .menu-group { margin-bottom: 4px; }
+    .menu-group-title { padding: 10px 24px 6px; font-size: 12px; color: rgba(255,255,255,0.35); text-transform: uppercase; letter-spacing: 1px; }
+    .menu-item { display: flex; align-items: center; gap: 10px; padding: 9px 24px; font-size: 14px; color: rgba(255,255,255,0.75); cursor: pointer; transition: all .15s; border-left: 3px solid transparent; }
+    .menu-item:hover { background: rgba(255,255,255,0.06); color: #fff; }
+    .menu-item.active { background: rgba(50,107,251,0.15); color: var(--primary); border-left-color: var(--primary); }
+    .menu-item .icon { width: 18px; text-align: center; font-size: 15px; opacity: 0.7; }
+    .menu-item.active .icon { opacity: 1; }
+
+    .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+    .topbar { height: 56px; background: #fff; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0 24px; flex-shrink: 0; }
+    .topbar-breadcrumb { font-size: 14px; color: var(--text-secondary); }
+    .topbar-breadcrumb span { color: var(--text-primary); font-weight: 500; }
+    .topbar-right { display: flex; align-items: center; gap: 16px; }
+    .topbar-avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--primary-light); display: flex; align-items: center; justify-content: center; color: var(--primary); font-size: 13px; font-weight: 600; }
+
+    .content { flex: 1; overflow-y: auto; padding: 0; background: var(--bg-page); }
+
+    .page-header { padding: 20px 24px 0; }
+    .page-header h2 { font-size: 20px; font-weight: 600; color: var(--text-primary); }
+    .page-header p { font-size: 13px; color: var(--text-tertiary); margin-top: 4px; }
+
+    .anchor-bar { display: flex; align-items: center; gap: 4px; padding: 12px 24px; position: sticky; top: 0; z-index: 50; background: var(--bg-page); }
+    .anchor-label { font-size: 13px; color: var(--text-tertiary); margin-right: 4px; white-space: nowrap; }
+    .anchor-btn { padding: 5px 14px; border-radius: var(--radius-pill); font-size: 13px; cursor: pointer; border: 1px solid var(--border); background: #fff; color: var(--text-secondary); transition: all .15s; white-space: nowrap; }
+    .anchor-btn:hover { border-color: var(--primary); color: var(--primary); }
+    .anchor-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .anchor-btn .new-tag { font-size: 9px; background: var(--red-sea); color: #fff; padding: 0 4px; border-radius: 4px; margin-left: 4px; vertical-align: middle; line-height: 14px; }
+    .anchor-more { padding: 5px 10px; border-radius: var(--radius-sm); font-size: 12px; cursor: pointer; border: 1px solid var(--border); background: #fff; color: var(--text-tertiary); }
+    .anchor-back-top { margin-left: auto; padding: 5px 12px; border-radius: var(--radius-sm); font-size: 12px; cursor: pointer; border: 1px solid var(--border); background: #fff; color: var(--text-secondary); }
+
+    .filter-card { margin: 0 24px 16px; background: #fff; border-radius: var(--radius-lg); padding: 20px 16px 16px; box-shadow: var(--shadow-card); }
+    .filter-row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+    .filter-group { display: flex; flex-direction: column; gap: 4px; }
+    .filter-label { font-size: 12px; color: var(--text-tertiary); }
+    .filter-select { height: 32px; padding: 0 28px 0 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 13px; color: var(--text-primary); background: #fff url("data:image/svg+xml,%3Csvg width='12' height='12' viewBox='0 0 12 12' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M3 4.5L6 7.5L9 4.5' stroke='%2390949E' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 8px center; appearance: none; min-width: 120px; cursor: pointer; transition: border-color .15s; }
+    .filter-select:hover { border-color: var(--primary); }
+    .filter-select.new-filter { border-color: var(--primary); }
+    .filter-time { display: flex; gap: 0; }
+    .time-btn { height: 32px; padding: 0 14px; font-size: 13px; cursor: pointer; border: 1px solid var(--border); background: #F5F5F5; color: var(--text-secondary); transition: all .15s; }
+    .time-btn:first-child { border-radius: var(--radius-sm) 0 0 var(--radius-sm); }
+    .time-btn:last-child { border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+    .time-btn:not(:last-child) { border-right: none; }
+    .time-btn.active { background: var(--primary-light); color: var(--primary); border-color: var(--primary); }
+    .time-btn.active + .time-btn { border-left-color: var(--primary); }
+    .filter-count { font-size: 13px; color: var(--text-tertiary); margin-left: 8px; }
+    .filter-count b { color: var(--primary); font-weight: 600; }
+
+    .section-card { margin: 0 24px 16px; background: #fff; border-radius: var(--radius-lg); box-shadow: var(--shadow-card); overflow: hidden; }
+    .section-header { padding: 16px 20px; border-bottom: 1px solid var(--border-light); display: flex; align-items: center; justify-content: space-between; }
+    .section-title { font-size: 16px; font-weight: 500; color: var(--text-primary); display: flex; align-items: center; gap: 8px; }
+    .section-title .new-badge { font-size: 10px; background: var(--primary); color: #fff; padding: 2px 8px; border-radius: var(--radius-pill); font-weight: 500; }
+    .section-desc { font-size: 13px; color: var(--text-tertiary); margin-top: 2px; }
+    
+    .blue-sea-layout { display: grid; grid-template-columns: 280px 1fr; gap: 0; min-height: 480px; }
+    .sea-sidebar { border-right: 1px solid var(--border-light); padding: 12px; background: #FAFBFC; overflow-y: auto; }
+    .sea-search { display: flex; align-items: center; gap: 6px; padding: 7px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); margin-bottom: 8px; background: #fff; }
+    .sea-search input { border: none; outline: none; font-size: 13px; flex: 1; color: var(--text-primary); }
+    .sea-item { display: flex; align-items: flex-start; gap: 10px; padding: 10px 8px; border-radius: var(--radius-sm); cursor: pointer; transition: background .15s; }
+    .sea-item:hover, .sea-item.active { background: var(--primary-light); }
+    .sea-dot { width: 8px; height: 8px; border-radius: 50%; margin-top: 5px; flex-shrink: 0; }
+    .sea-dot.blue { background: var(--blue-sea); }
+    .sea-dot.red { background: var(--red-sea); }
+    .sea-dot.green { background: var(--green-sea); }
+    .sea-dot.yellow { background: var(--yellow-sea); }
+    .sea-dot.gray { background: var(--gray-sea); }
+    .sea-info { flex: 1; }
+    .sea-info h4 { font-size: 13px; font-weight: 500; color: var(--text-primary); }
+    .sea-meta { font-size: 12px; color: var(--text-tertiary); margin-top: 3px; display: flex; gap: 12px; }
+    .sea-meta span b { color: var(--text-secondary); font-weight: 500; }
+    .sea-divider { height: 1px; background: var(--border-light); margin: 8px 0; }
+    .sea-section-label { font-size: 12px; font-weight: 600; color: var(--text-secondary); padding: 6px 8px; }
+
+    .sea-main { padding: 16px 20px; }
+    .sea-detail-header h3 { font-size: 18px; font-weight: 600; margin-bottom: 8px; }
+    .sea-detail-stats { display: flex; gap: 20px; flex-wrap: wrap; }
+    .sea-stat { font-size: 13px; color: var(--text-secondary); }
+    .sea-stat .val { font-weight: 600; }
+    .sea-stat .val.blue { color: var(--primary); }
+    .sea-stat .val.green { color: var(--green-sea); }
+    .sea-stat .val.red { color: var(--red-sea); }
+
+    .tab-pills { display: flex; gap: 8px; margin: 16px 0 12px; flex-wrap: wrap; }
+    .tab-pill { padding: 5px 16px; border-radius: var(--radius-pill); font-size: 13px; cursor: pointer; border: none; background: none; color: var(--text-secondary); transition: all .15s; }
+    .tab-pill:hover { color: var(--primary); }
+    .tab-pill.active { background: var(--primary-light); color: var(--primary-dark); font-weight: 500; }
+
+    .category-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+    .cat-card { border: 1px solid var(--border); border-radius: var(--radius-md); padding: 14px 16px; transition: box-shadow .15s; }
+    .cat-card:hover { box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+    .cat-card-title { font-size: 14px; font-weight: 500; margin-bottom: 8px; color: var(--text-primary); }
+    .cat-card-row { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-tertiary); margin-bottom: 4px; }
+    .cat-card-row .val { color: var(--text-secondary); font-weight: 500; }
+    .cat-card-tags { display: flex; gap: 4px; margin-top: 8px; flex-wrap: wrap; }
+    .cat-tag { font-size: 11px; padding: 2px 8px; border-radius: var(--radius-sm); background: var(--border-light); color: var(--text-secondary); }
+
+    @media (max-width: 900px) {
+      .blue-sea-layout { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+    }
+  </style>
+</head>
+<body style="background: rgb(242, 243, 245);">
+
+<div class="app">
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="sidebar-logo">
+      <h1>智相</h1>
+      <p>商品及用户理解平台</p>
+    </div>
+    <div class="sidebar-menu">
+      <div class="menu-group">
+        <div class="menu-item"><span class="icon">🏠</span>首页</div>
+      </div>
+      <div class="menu-group">
+        <div class="menu-group-title">AI 商品库</div>
+        <div class="menu-item"><span class="icon">📦</span>商品CPV查询</div>
+        <div class="menu-item"><span class="icon">🕸️</span>商品图谱</div>
+      </div>
+      <div class="menu-group">
+        <div class="menu-group-title">AI 用户理解</div>
+        <div class="menu-item"><span class="icon">👤</span>用户理解</div>
+      </div>
+      <div class="menu-group">
+        <div class="menu-group-title">AI 商品运营</div>
+        <div class="menu-item active"><span class="icon">📊</span>品类洞察</div>
+        <div class="menu-item"><span class="icon">🗂️</span>品类卡</div>
+        <div class="menu-item"><span class="icon">🔍</span>商品洞察</div>
+        <div class="menu-item"><span class="icon">💡</span>商机洞察</div>
+        <div class="menu-item"><span class="icon">🧑‍🤝‍🧑</span>达人洞察</div>
+        <div class="menu-item"><span class="icon">📈</span>AI报告</div>
+        <div class="menu-item"><span class="icon">📋</span>品类看板</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main">
+    <div class="topbar">
+      <div class="topbar-breadcrumb">AI商品运营 / <span>品类洞察</span></div>
+      <div class="topbar-right">
+        <span style="font-size: 13px; color: #90949E;">帮助中心</span>
+        <div class="topbar-avatar">韩</div>
+      </div>
+    </div>
+
+    <div class="content" id="contentArea">
+      <div class="page-header">
+        <h2>品类洞察工作台</h2>
+        <p>品类识别 · 基于CPV数据的电商品类-商品-商机一站式供给洞察</p>
+      </div>
+
+      <div class="anchor-bar" id="anchorBar">
+        <span class="anchor-label">快速导航</span>
+        <button class="anchor-btn active" onclick="scrollToSection('sec-overview',this)">核心数据</button>
+        <button class="anchor-btn" onclick="scrollToSection('sec-bluesea',this)">蓝海识别 <span class="new-tag">NEW</span></button>
+        <button class="anchor-more">更多 ▾</button>
+        <button class="anchor-back-top" onclick="document.getElementById('contentArea').scrollTo({top:0,behavior:'smooth'})">↑ 返回顶部</button>
+      </div>
+
+      <div class="filter-card" id="sec-overview">
+        <div class="filter-row">
+          <div class="filter-group">
+            <span class="filter-label">商品行业</span>
+            <select class="filter-select">
+              <option>美妆护肤</option>
+              <option>服饰鞋包</option>
+              <option>食品生鲜</option>
+              <option>日用消费</option>
+              <option>生活消费</option>
+              <option>精品消费</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <span class="filter-label">类目</span>
+            <select class="filter-select" style="min-width: 200px;">
+              <option>液态精华</option>
+              <option>面膜</option>
+              <option>面霜</option>
+              <option>乳液</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <span class="filter-label">画像类型</span>
+            <select class="filter-select new-filter">
+              <option>全部</option>
+              <option>高优画像</option>
+              <option>普通画像</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <span class="filter-label">是否必做画像</span>
+            <select class="filter-select new-filter">
+              <option>全部</option>
+              <option>是</option>
+              <option>否</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <span class="filter-label">是否白牌画像</span>
+            <select class="filter-select new-filter">
+              <option>全部</option>
+              <option>是</option>
+              <option>否</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <span class="filter-label">时间</span>
+            <div class="filter-time">
+              <button class="time-btn">近1天</button>
+              <button class="time-btn active">近7天</button>
+              <button class="time-btn">近30天</button>
+              <button class="time-btn">自定义</button>
+            </div>
+          </div>
+          <span class="filter-count">共 <b>2,341</b> 个品类</span>
+        </div>
+      </div>
+
+      <div class="section-card" id="sec-bluesea">
+        <div class="section-header">
+          <div>
+            <div class="section-title">蓝海识别<span class="new-badge">NEW</span></div>
+            <div class="section-desc">基于成交规模和增速将品类划分为五类赛道，帮助快速识别增长机会</div>
+          </div>
+        </div>
+        <div class="blue-sea-layout">
+          <!-- Left Sidebar -->
+          <div class="sea-sidebar">
+            <div class="sea-search">
+              <span>🔍</span>
+              <input type="text" placeholder="搜索赛道名称">
+            </div>
+
+            <div class="sea-item active" onclick="selectSea(this)">
+              <div class="sea-dot blue"></div>
+              <div class="sea-info">
+                <h4>全部 (23个赛道)</h4>
+              </div>
+            </div>
+            <div class="sea-divider"></div>
+
+            <div class="sea-section-label">赛道分类</div>
+            <div class="sea-item" onclick="selectSea(this)" title="hover查看核心指标">
+              <div class="sea-dot blue"></div>
+              <div class="sea-info">
+                <h4>🔵 大蓝海 · 成交大增速高</h4>
+                <div class="sea-meta">
+                  <span>画像 <b>362</b></span>
+                  <span>占比 <b>19.2%</b></span>
+                </div>
+              </div>
+            </div>
+            <div class="sea-item" onclick="selectSea(this)">
+              <div class="sea-dot red"></div>
+              <div class="sea-info">
+                <h4>🔴 大红海 · 成交大增速低</h4>
+                <div class="sea-meta">
+                  <span>画像 <b>487</b></span>
+                  <span>占比 <b>21.4%</b></span>
+                </div>
+              </div>
+            </div>
+            <div class="sea-item" onclick="selectSea(this)">
+              <div class="sea-dot green"></div>
+              <div class="sea-info">
+                <h4>🟢 小蓝海 · 成交小增速高</h4>
+                <div class="sea-meta">
+                  <span>画像 <b>198</b></span>
+                  <span>占比 <b>8.6%</b></span>
+                </div>
+              </div>
+            </div>
+            <div class="sea-item" onclick="selectSea(this)">
+              <div class="sea-dot yellow"></div>
+              <div class="sea-info">
+                <h4>🟡 小红海 · 成交小增速低</h4>
+                <div class="sea-meta">
+                  <span>画像 <b>156</b></span>
+                  <span>占比 <b>6.8%</b></span>
+                </div>
+              </div>
+            </div>
+            <div class="sea-item" onclick="selectSea(this)">
+              <div class="sea-dot gray"></div>
+              <div class="sea-info">
+                <h4>⚪ 其他</h4>
+                <div class="sea-meta">
+                  <span>画像 <b>142</b></span>
+                  <span>占比 <b>5.0%</b></span>
+                </div>
+              </div>
+            </div>
+
+            <div class="sea-divider"></div>
+            <div class="sea-section-label">必做</div>
+            <div class="sea-item" onclick="selectSea(this)">
+              <div class="sea-dot blue" style="background: rgb(50, 107, 251);"></div>
+              <div class="sea-info">
+                <h4>全部 (1145个画像)</h4>
+                <div class="sea-meta">
+                  <span>赛道占比 <b>61.0%</b></span>
+                  <span>日均GMV <b>887.5万</b></span>
+                </div>
+              </div>
+            </div>
+            <div class="sea-item" onclick="selectSea(this)">
+              <div class="sea-dot blue"></div>
+              <div class="sea-info">
+                <h4>🔵 大蓝海 (362个画像)</h4>
+                <div class="sea-meta">
+                  <span>占比 <b>19.2%</b></span>
+                  <span>日均GMV <b>126.4万</b></span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Main Content -->
+          <div class="sea-main">
+            <div class="sea-detail-header">
+              <h3>全部赛道 · 画像分析及诊断</h3>
+              <div class="sea-detail-stats">
+                <div class="sea-stat">产地优选渗透率 <span class="val blue">35.1%</span></div>
+                <div class="sea-stat">高优画像 <span class="val">541个</span></div>
+                <div class="sea-stat">GMV <span class="val">192.7万</span></div>
+                <div class="sea-stat">周环比 <span class="val red">-0.5%</span></div>
+                <div class="sea-stat">日均搜索PV <span class="val">1520.9万</span></div>
+              </div>
+            </div>
+
+            <div class="tab-pills">
+              <button class="tab-pill active">画像筛选</button>
+              <button class="tab-pill">需求机会</button>
+              <button class="tab-pill">对比叶类增速</button>
+              <button class="tab-pill">产地优选渗透</button>
+              <button class="tab-pill">画像类型</button>
+            </div>
+
+            <div class="category-cards">
+              <div class="cat-card">
+                <div class="cat-card-title">美妆护肤 / 液态精华</div>
+                <div class="cat-card-row"><span>赛道分类</span><span class="val" style="color: #326BFB;">🔵 大蓝海</span></div>
+                <div class="cat-card-row"><span>成交GMV</span><span class="val">126.4万</span></div>
+                <div class="cat-card-row"><span>环比增速</span><span class="val" style="color: #00B42A;">+28.5%</span></div>
+                <div class="cat-card-row"><span>属性趋势TOP</span><span class="val">保湿 ↑ 抗皱 ↑ 美白 ↑</span></div>
+                <div class="cat-card-row"><span>搜索query</span><span class="val">补水保湿 / 美白精华</span></div>
+                <div class="cat-card-tags">
+                  <span class="cat-tag">必做画像</span>
+                  <span class="cat-tag">高优画像</span>
+                </div>
+              </div>
+              <div class="cat-card">
+                <div class="cat-card-title">美妆护肤 / 面膜</div>
+                <div class="cat-card-row"><span>赛道分类</span><span class="val" style="color: #F53F3F;">🔴 大红海</span></div>
+                <div class="cat-card-row"><span>成交GMV</span><span class="val">543.2万</span></div>
+                <div class="cat-card-row"><span>环比增速</span><span class="val" style="color: #90949E;">+1.2%</span></div>
+                <div class="cat-card-row"><span>属性趋势TOP</span><span class="val">补水 ↑ 贴片 ↑</span></div>
+                <div class="cat-card-row"><span>搜索query</span><span class="val">补水面膜 / 美白面膜</span></div>
+                <div class="cat-card-tags">
+                  <span class="cat-tag">必做画像</span>
+                </div>
+              </div>
+              <div class="cat-card">
+                <div class="cat-card-title">美妆护肤 / 精华油</div>
+                <div class="cat-card-row"><span>赛道分类</span><span class="val" style="color: #00B42A;">🟢 小蓝海</span></div>
+                <div class="cat-card-row"><span>成交GMV</span><span class="val">32.1万</span></div>
+                <div class="cat-card-row"><span>环比增速</span><span class="val" style="color: #00B42A;">+45.2%</span></div>
+                <div class="cat-card-row"><span>属性趋势TOP</span><span class="val">修护 ↑ 抗老 ↑</span></div>
+                <div class="cat-card-row"><span>搜索query</span><span class="val">精华油 / 角鲨烷</span></div>
+                <div class="cat-card-tags">
+                  <span class="cat-tag">高优画像</span>
+                </div>
+              </div>
+              <div class="cat-card">
+                <div class="cat-card-title">美妆护肤 / 卸妆水</div>
+                <div class="cat-card-row"><span>赛道分类</span><span class="val" style="color: #FF7D00;">🟡 小红海</span></div>
+                <div class="cat-card-row"><span>成交GMV</span><span class="val">18.5万</span></div>
+                <div class="cat-card-row"><span>环比增速</span><span class="val" style="color: #90949E;">-2.1%</span></div>
+                <div class="cat-card-row"><span>属性趋势TOP</span><span class="val">温和 ↑</span></div>
+                <div class="cat-card-row"><span>搜索query</span><span class="val">温和卸妆 / 敏感肌</span></div>
+                <div class="cat-card-tags">
+                  <span class="cat-tag">普通画像</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div style="height:40px"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+function scrollToSection(id, btn) {
+  const el = document.getElementById(id);
+  if (el) {
+    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    document.querySelectorAll('.anchor-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+}
+
+function selectSea(el) {
+  el.parentElement.querySelectorAll('.sea-item').forEach(i => i.classList.remove('active'));
+  el.classList.add('active');
+}
+
+const sectionIds = ['sec-overview', 'sec-bluesea'];
+const anchorTexts = ['核心数据', '蓝海识别'];
+
+document.getElementById('contentArea').addEventListener('scroll', function() {
+  let currentIdx = 0;
+  for (let i = sectionIds.length - 1; i >= 0; i--) {
+    const el = document.getElementById(sectionIds[i]);
+    if (el && el.getBoundingClientRect().top <= 160) {
+      currentIdx = i;
+      break;
+    }
+  }
+  document.querySelectorAll('.anchor-btn').forEach((btn, idx) => {
+    if (idx < anchorTexts.length) {
+      btn.classList.toggle('active', idx === currentIdx);
+    }
+  });
+});
+</script>
+</body>
+</html>

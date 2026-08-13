@@ -1,0 +1,1864 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>智能盘货 · AI 商品经营</title>
+<style>
+/* ===== Reset ===== */
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;font-family:-apple-system,"PingFang SC","Helvetica Neue",sans-serif;background:#0d0d14;color:#e2e4f0;overflow:hidden;}
+body{display:flex;}
+
+/* ===== 左侧一级导航（智相平台模块栏）===== */
+.nav-rail{
+  width:56px;min-width:56px;
+  background:#0a0a12;
+  border-right:1px solid rgba(255,255,255,0.05);
+  display:flex;flex-direction:column;align-items:center;
+  padding:16px 0;gap:4px;
+}
+.rail-logo{
+  width:34px;height:34px;border-radius:8px;
+  background:linear-gradient(135deg,#6c63ff,#e040fb);
+  display:flex;align-items:center;justify-content:center;
+  font-size:17px;margin-bottom:16px;cursor:pointer;
+}
+.rail-item{
+  width:40px;height:40px;border-radius:10px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:3px;cursor:pointer;transition:all 0.15s;
+  color:rgba(255,255,255,0.3);font-size:18px;
+}
+.rail-item:hover{background:rgba(255,255,255,0.06);color:rgba(255,255,255,0.7);}
+.rail-item.active{background:rgba(108,99,255,0.2);color:#c5bfff;}
+.rail-item span{font-size:9px;line-height:1;}
+
+/* ===== 左侧二级侧边栏（盘货时期分类）===== */
+.sidebar{
+  width:200px;min-width:200px;
+  background:#111120;
+  border-right:1px solid rgba(255,255,255,0.06);
+  display:flex;flex-direction:column;
+  overflow:hidden;
+}
+.sidebar-header{
+  padding:18px 16px 12px;
+  border-bottom:1px solid rgba(255,255,255,0.06);
+}
+.sidebar-title{font-size:13px;font-weight:700;color:#fff;margin-bottom:3px;}
+.sidebar-sub{font-size:10px;color:rgba(255,255,255,0.35);}
+
+.sidebar-body{flex:1;overflow-y:auto;padding:10px 8px;}
+.sidebar-body::-webkit-scrollbar{width:3px;}
+.sidebar-body::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.08);border-radius:2px;}
+
+/* ===== Skill 风格侧边栏 ===== */
+.period-group{margin-bottom:4px;}
+.period-group-label{
+  font-size:10px;font-weight:600;color:rgba(255,255,255,0.22);
+  padding:10px 12px 4px;
+  letter-spacing:0.5px;
+}
+.period-item{
+  display:flex;align-items:center;gap:9px;
+  padding:7px 12px;border-radius:7px;
+  font-size:13px;color:rgba(255,255,255,0.55);
+  cursor:pointer;transition:background 0.12s,color 0.12s;
+  margin:0 4px 1px;
+  user-select:none;
+}
+.period-item:hover{background:rgba(255,255,255,0.06);color:rgba(255,255,255,0.85);}
+.period-item.active{
+  background:rgba(108,99,255,0.22);
+  color:#d4d0ff;
+}
+.period-item .pi-icon{font-size:15px;width:20px;text-align:center;flex-shrink:0;line-height:1;}
+.period-item .pi-text{flex:1;line-height:1.3;font-size:13px;}
+.period-item .pi-badge{
+  font-size:9px;background:rgba(251,191,36,0.18);
+  color:#fbbf24;padding:1px 6px;border-radius:20px;
+  flex-shrink:0;font-weight:600;
+}
+.period-item .pi-new{
+  font-size:9px;background:rgba(52,211,153,0.15);
+  color:#34d399;padding:1px 6px;border-radius:20px;
+  flex-shrink:0;font-weight:600;
+}
+
+/* 历史对话列表 */
+.history-section{margin-bottom:4px;}
+.history-item{
+  display:flex;align-items:center;gap:8px;
+  padding:6px 12px;border-radius:7px;
+  font-size:12px;color:rgba(255,255,255,0.4);
+  cursor:pointer;transition:background 0.12s,color 0.12s;
+  margin:0 4px 1px;
+}
+.history-item:hover{background:rgba(255,255,255,0.05);color:rgba(255,255,255,0.7);}
+.history-item.active{background:rgba(108,99,255,0.15);color:#c5bfff;}
+.hi-icon{font-size:12px;flex-shrink:0;opacity:.6;}
+.hi-text{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.hi-del{font-size:12px;opacity:0;transition:opacity 0.1s;padding:0 2px;color:rgba(255,255,255,0.3);}
+.history-item:hover .hi-del{opacity:1;}
+
+/* 新建按钮 - skill 风格 */
+.new-chat-btn{
+  display:flex;align-items:center;gap:8px;
+  margin:8px 8px 4px;
+  background:rgba(108,99,255,0.14);
+  border:none;
+  border-radius:8px;padding:9px 14px;
+  font-size:13px;color:#a09cf0;cursor:pointer;
+  transition:background 0.15s;
+  font-family:inherit;
+}
+.new-chat-btn:hover{background:rgba(108,99,255,0.24);}
+.new-chat-btn .nc-plus{font-size:16px;font-weight:300;line-height:1;}
+
+.sidebar-footer{
+  padding:10px 8px 14px;
+  border-top:1px solid rgba(255,255,255,0.05);
+}
+.data-source-entry{
+  display:flex;align-items:center;gap:7px;
+  padding:8px 10px;border-radius:8px;
+  font-size:11px;color:rgba(255,255,255,0.35);
+  cursor:pointer;transition:all 0.15s;
+}
+.data-source-entry:hover{background:rgba(255,255,255,0.04);color:rgba(255,255,255,0.6);}
+
+/* ===== 主内容区 ===== */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+
+/* 顶部 header */
+.header{
+  height:50px;min-height:50px;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 24px;
+  background:rgba(13,13,20,0.98);
+  border-bottom:1px solid rgba(255,255,255,0.06);
+  flex-shrink:0;
+}
+.breadcrumb{display:flex;align-items:center;gap:6px;font-size:12px;color:rgba(255,255,255,0.3);}
+.breadcrumb .cur{color:#c5bfff;font-weight:600;}
+.header-r{display:flex;align-items:center;gap:10px;}
+.hbadge{font-size:10px;background:rgba(108,99,255,0.15);color:#a09cf0;padding:2px 8px;border-radius:10px;border:1px solid rgba(108,99,255,0.3);}
+.avatar{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#6c63ff,#e040fb);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;}
+
+/* ===== 对话区 ===== */
+.chat-wrap{
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+  position:relative;
+}
+
+/* 消息列表 */
+.messages{
+  flex:1;overflow-y:auto;
+  padding:0;
+  display:flex;flex-direction:column;
+  gap:24px;
+}
+.messages::-webkit-scrollbar{width:4px;}
+.messages::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.07);border-radius:2px;}
+
+/* 输入框容器：始终在底部，不绝对居中 */
+.input-wrap{
+  flex-shrink:0;
+  width:100%;max-width:740px;
+  margin:0 auto;
+  padding:16px 24px 8px;
+  background:transparent;
+}
+/* 提示语 */
+.input-tip-public{
+  text-align:center;font-size:11px;color:rgba(255,255,255,0.2);
+  margin-top:8px;
+}
+
+/* 空态内容 */
+.empty-state{
+  flex:1;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  padding:40px 24px 32px;text-align:center;
+}
+.empty-icon{font-size:48px;margin-bottom:16px;}
+.empty-title{font-size:20px;font-weight:700;color:#fff;margin-bottom:6px;}
+.empty-sub{font-size:13px;color:rgba(255,255,255,0.38);line-height:1.7;max-width:460px;margin-bottom:10px;}
+.empty-period-label{font-size:11px;color:rgba(255,255,255,0.25);margin-bottom:14px;}
+
+/* 场景推荐卡片 */
+.suggest-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;width:100%;max-width:580px;}
+.suggest-card{
+  background:rgba(255,255,255,0.03);
+  border:1px solid rgba(255,255,255,0.07);
+  border-radius:10px;padding:12px 14px;
+  cursor:pointer;text-align:left;transition:all 0.15s;
+}
+.suggest-card:hover{background:rgba(108,99,255,0.08);border-color:rgba(108,99,255,0.3);transform:translateY(-1px);}
+.sc-icon{font-size:16px;margin-bottom:5px;}
+.sc-title{font-size:12px;font-weight:600;color:rgba(255,255,255,0.8);margin-bottom:2px;}
+.sc-desc{font-size:11px;color:rgba(255,255,255,0.32);line-height:1.5;}
+
+/* ===== 消息气泡 ===== */
+.msg-row{display:flex;flex-direction:column;padding:0 72px;}
+.msg-row.user{align-items:flex-end;}
+.msg-row.ai{align-items:flex-start;}
+
+.msg-sender{
+  font-size:11px;color:rgba(255,255,255,0.28);
+  margin-bottom:5px;display:flex;align-items:center;gap:6px;
+}
+.dot{width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;}
+.dot-ai{background:linear-gradient(135deg,#6c63ff,#9c6fff);}
+.dot-user{background:rgba(255,255,255,0.08);}
+
+.bubble-user{
+  background:linear-gradient(135deg,#6c63ff,#9c6fff);
+  border-radius:14px 14px 3px 14px;
+  padding:11px 16px;font-size:14px;color:#fff;
+  line-height:1.6;max-width:500px;
+  box-shadow:0 4px 16px rgba(108,99,255,0.28);
+}
+.bubble-ai{
+  background:rgba(255,255,255,0.035);
+  border:1px solid rgba(255,255,255,0.08);
+  border-radius:3px 14px 14px 14px;
+  padding:16px 18px;max-width:820px;width:100%;
+}
+
+/* AI 思考动画行 */
+.ai-thinking-row{
+  display:flex;align-items:center;gap:10px;
+  padding:0 72px;font-size:12px;color:rgba(255,255,255,0.38);
+}
+.dots{display:flex;gap:4px;}
+.d{width:6px;height:6px;border-radius:50%;background:#6c63ff;animation:db 1.2s infinite;}
+.d:nth-child(2){animation-delay:.2s;}.d:nth-child(3){animation-delay:.4s;}
+@keyframes db{0%,80%,100%{transform:scale(.6);opacity:.35}40%{transform:scale(1);opacity:1}}
+.tsteps{display:flex;gap:12px;flex-wrap:wrap;}
+.tstep{font-size:11px;}
+.tstep.done{color:#34d399;}
+.tstep.doing{color:#c5bfff;}
+
+/* AI 回复内容 */
+.ai-intro{font-size:13px;color:rgba(255,255,255,0.6);margin-bottom:12px;line-height:1.7;}
+.ai-filter-bar{
+  font-size:11px;color:rgba(255,255,255,0.32);
+  background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);
+  border-radius:6px;padding:6px 10px;margin-bottom:12px;
+  display:flex;gap:14px;flex-wrap:wrap;
+}
+.ai-filter-bar span{display:flex;align-items:center;gap:4px;}
+.ai-filter-bar b{color:rgba(255,255,255,0.55);}
+
+/* 数据来源 chips */
+.ds-chips{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:14px;}
+.ds-chip{
+  font-size:10px;color:rgba(255,255,255,0.3);
+  background:rgba(255,255,255,0.03);
+  border:1px solid rgba(255,255,255,0.07);
+  border-radius:4px;padding:2px 7px;
+}
+
+/* 视图切换 */
+.view-switch{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:12px;flex-wrap:wrap;gap:8px;
+}
+.view-tabs{display:flex;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:7px;overflow:hidden;}
+.view-tab{
+  padding:5px 14px;font-size:11px;color:rgba(255,255,255,0.38);
+  cursor:pointer;transition:all 0.15s;border:none;background:transparent;
+}
+.view-tab.active{background:rgba(108,99,255,0.28);color:#c5bfff;}
+.view-actions{display:flex;gap:7px;}
+.va-btn{
+  display:flex;align-items:center;gap:4px;
+  font-size:11px;color:rgba(255,255,255,0.4);
+  background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);
+  border-radius:6px;padding:5px 11px;cursor:pointer;transition:all 0.15s;
+}
+.va-btn:hover{color:#c5bfff;border-color:rgba(108,99,255,0.35);}
+
+/* ===== 商品卡片视图 ===== */
+.prod-list{display:flex;flex-direction:column;gap:8px;}
+.prod-row{
+  display:flex;align-items:center;gap:12px;
+  background:rgba(255,255,255,0.025);
+  border:1px solid rgba(255,255,255,0.06);
+  border-radius:10px;padding:11px 13px;
+  cursor:pointer;transition:all 0.15s;
+}
+.prod-row:hover{border-color:rgba(108,99,255,0.35);background:rgba(108,99,255,0.05);}
+.prod-rank{
+  width:22px;height:22px;border-radius:6px;
+  background:rgba(108,99,255,0.18);color:#a09cf0;
+  font-size:11px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.prod-rank.gold{background:linear-gradient(135deg,#f59e0b,#ef4444);color:#fff;}
+.prod-emoji{display:none;}
+/* 产品图占位 */
+.prod-img{
+  width:56px;height:56px;border-radius:8px;
+  flex-shrink:0;overflow:hidden;
+  background:rgba(255,255,255,0.06);
+  display:flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:500;color:rgba(255,255,255,0.38);
+  position:relative;cursor:pointer;letter-spacing:1px;
+  border:1px dashed rgba(255,255,255,0.12);
+  transition:border-color 0.15s;
+}
+.prod-img:hover{border-color:rgba(108,99,255,0.5);color:rgba(108,99,255,0.8);}
+.prod-img-badge{
+  position:absolute;bottom:2px;right:2px;
+  width:16px;height:16px;border-radius:50%;
+  background:#34d399;display:flex;align-items:center;justify-content:center;
+  font-size:9px;color:#0d0d14;font-weight:700;
+  box-shadow:0 0 0 1.5px #0d0d14;
+}
+
+/* 图片放大灯笱 */
+.img-lightbox{
+  position:fixed;inset:0;background:rgba(0,0,0,0.82);
+  z-index:9999;display:none;align-items:center;justify-content:center;
+  cursor:zoom-out;
+}
+.img-lightbox.show{display:flex;}
+.img-lightbox-inner{
+  background:#1a1a2e;border-radius:16px;
+  width:360px;padding:24px;
+  display:flex;flex-direction:column;align-items:center;gap:16px;
+  cursor:default;
+}
+.ilb-img{
+  width:280px;height:280px;border-radius:12px;
+  background:linear-gradient(135deg,rgba(108,99,255,0.15),rgba(52,211,153,0.1));
+  border:1px dashed rgba(255,255,255,0.15);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:8px;
+}
+.ilb-img-label{font-size:16px;font-weight:600;color:rgba(255,255,255,0.4);letter-spacing:2px;}
+.ilb-img-sub{font-size:11px;color:rgba(255,255,255,0.2);}
+.ilb-name{font-size:13px;font-weight:600;color:#e8eaf0;text-align:center;}
+.ilb-shop{font-size:11px;color:rgba(255,255,255,0.35);}
+.ilb-close{font-size:11px;color:rgba(255,255,255,0.3);cursor:pointer;padding:4px 12px;border:1px solid rgba(255,255,255,0.1);border-radius:20px;}
+.ilb-close:hover{color:#fff;border-color:rgba(255,255,255,0.4);}
+/* ===== 内嵌手卡 — 纸质表单风格 ===== */
+.inline-hc{
+  border:2px solid #c5a96a;
+  border-top:none;
+  border-radius:0 0 11px 11px;
+  overflow:hidden;display:none;
+  background:#fdf8ef;
+}
+.inline-hc.open{display:block;}
+/* 隐藏旧的图片/inner结构 */
+.ihc-img{display:none;}
+.ihc-img-emoji{display:none;}
+.ihc-img-name{display:none;}
+.inline-hc-inner{display:none;}
+/* --- 手卡表单主体 --- */
+.ihc-form{background:#fdf8ef;color:#2c2c2c;padding:0;}
+/* 红色标题行 */
+.ihc-header-row{
+  background:linear-gradient(135deg,#8b1a1a,#c0392b);
+  color:#fdf0d0;display:flex;align-items:center;
+  padding:9px 14px;gap:0;
+}
+.ihc-header-shop{
+  flex:1;text-align:center;font-size:13px;font-weight:700;letter-spacing:0.5px;
+}
+/* 表格行 */
+.ihc-trow{
+  display:flex;align-items:stretch;
+  border-bottom:1px solid #e8d9b0;
+}
+.ihc-trow:last-child{border-bottom:none;}
+.ihc-tcell{
+  display:flex;align-items:center;padding:6px 10px;
+  border-right:1px solid #e8d9b0;
+  font-size:11px;color:#2c2c2c;
+  min-height:32px;
+}
+.ihc-tcell:last-child{border-right:none;}
+.ihc-tlabel{
+  background:#c0392b;color:#fdf0d0;
+  font-size:11px;font-weight:600;
+  padding:6px 10px;display:flex;align-items:center;
+  border-right:1px solid #e8d9b0;
+  white-space:nowrap;min-width:60px;
+  border-bottom:1px solid #e8d9b0;
+}
+.ihc-tval{font-weight:600;font-size:12px;flex:1;}
+.ihc-tval.red{color:#c0392b;}
+.ihc-tval.grn{color:#27ae60;}
+/* 卖点段落 */
+.ihc-selling{
+  background:#fff8ee;border-top:1px solid #f0d9a0;
+  padding:8px 14px;
+}
+.ihc-selling-ttl{font-size:11px;font-weight:700;color:#8b1a1a;margin-bottom:5px;}
+.ihc-selling-li{font-size:11px;color:#444;padding:2px 0;}
+.ihc-selling-li::before{content:"✅ ";}
+/* 底部信息 */
+.ihc-foot{
+  background:#f5f0e8;border-top:1px solid #e8d9b0;
+  padding:7px 14px;font-size:10px;color:#666;
+  display:flex;flex-wrap:wrap;gap:4px 20px;
+}
+.ihc-warn{
+  background:#fff3cd;color:#856404;font-size:10px;
+  padding:5px 14px;border-top:1px solid #ffc107;text-align:center;
+}
+/* 手卡展开时商品行高亮 */
+.prod-row.hc-expanded{
+  border-color:#c5a96a;
+  background:rgba(197,169,106,0.05);
+  border-radius:10px 10px 0 0;
+  border-bottom:none;
+}
+.prod-main{flex:1;min-width:0;}
+.prod-name{font-size:13px;font-weight:600;color:#e8eaf0;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.prod-shop{font-size:11px;color:rgba(255,255,255,0.28);margin-bottom:5px;}
+.prod-tags{display:flex;gap:4px;flex-wrap:wrap;}
+.ptag{font-size:10px;padding:1px 6px;border-radius:10px;border:1px solid;white-space:nowrap;}
+.ptag-p{color:#c5bfff;border-color:rgba(197,191,255,.28);background:rgba(108,99,255,.07);}
+.ptag-g{color:#34d399;border-color:rgba(52,211,153,.28);background:rgba(52,211,153,.07);}
+.ptag-o{color:#fbbf24;border-color:rgba(251,191,36,.28);background:rgba(251,191,36,.07);}
+.ptag-r{color:#f87171;border-color:rgba(248,113,113,.28);background:rgba(248,113,113,.07);}
+.prod-metrics{display:flex;flex-direction:column;gap:3px;align-items:flex-end;flex-shrink:0;}
+.pm-price{font-size:15px;font-weight:700;color:#fbbf24;}
+.pm-sub{display:flex;gap:8px;font-size:11px;}
+.pm-com{color:#34d399;}.pm-sales{color:#60a5fa;}.pm-growth{color:#34d399;font-weight:600;}
+.prod-hc-btn{
+  flex-shrink:0;font-size:11px;color:#a09cf0;
+  background:rgba(108,99,255,0.1);border:1px solid rgba(108,99,255,0.22);
+  border-radius:6px;padding:5px 10px;cursor:pointer;transition:all 0.15s;white-space:nowrap;
+}
+.prod-hc-btn:hover{background:rgba(108,99,255,0.2);}
+
+/* ===== 商品表格视图 ===== */
+.prod-table{width:100%;border-collapse:collapse;font-size:12px;}
+.prod-table th{
+  background:rgba(255,255,255,0.04);color:rgba(255,255,255,0.4);
+  font-weight:600;padding:8px 10px;text-align:left;
+  border-bottom:1px solid rgba(255,255,255,0.07);white-space:nowrap;
+}
+.prod-table td{
+  padding:9px 10px;border-bottom:1px solid rgba(255,255,255,0.04);
+  color:rgba(255,255,255,0.7);vertical-align:middle;
+}
+.prod-table tr:hover td{background:rgba(108,99,255,0.05);}
+.prod-table .t-price{color:#fbbf24;font-weight:700;}
+.prod-table .t-com{color:#34d399;font-weight:600;}
+.prod-table .t-growth{color:#34d399;font-weight:600;}
+.prod-table .t-act{color:#f87171;font-size:10px;}
+.prod-table .t-no-act{color:rgba(255,255,255,0.2);font-size:10px;}
+.tbl-hc-btn{
+  font-size:10px;color:#a09cf0;
+  background:rgba(108,99,255,0.1);border:1px solid rgba(108,99,255,0.22);
+  border-radius:4px;padding:3px 8px;cursor:pointer;white-space:nowrap;
+}
+
+/* 回复操作栏 */
+.reply-actions{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;}
+.ra-btn{
+  display:flex;align-items:center;gap:4px;
+  font-size:12px;color:rgba(255,255,255,0.4);
+  background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);
+  border-radius:7px;padding:6px 12px;cursor:pointer;transition:all 0.15s;
+}
+.ra-btn:hover{color:#c5bfff;border-color:rgba(108,99,255,0.35);}
+
+/* ===== 顶부 输入栏 ===== */
+.input-bar{
+  /* 移入 chat-wrap 内部居中展示，参考 MyFlicker */
+  width:100%;max-width:740px;
+  margin:0 auto;
+}
+.input-inner{
+  background:rgba(255,255,255,0.05);
+  border:1.5px solid rgba(255,255,255,0.14);
+  border-radius:12px;padding:12px 14px 10px;
+  transition:border-color 0.2s,box-shadow 0.2s;
+  display:flex;flex-direction:column;gap:0;
+}
+.input-inner:focus-within{
+  border-color:rgba(108,99,255,0.55);
+  box-shadow:0 0 0 3px rgba(108,99,255,0.09);
+}
+.input-left{flex:1;display:flex;flex-direction:column;gap:0;}
+textarea.inp{
+  width:100%;background:transparent;border:none;outline:none;
+  color:#e2e4f0;font-size:14px;font-family:inherit;
+  resize:none;line-height:1.6;min-height:48px;max-height:120px;
+  padding:0 0 8px;
+}
+textarea.inp::placeholder{color:rgba(255,255,255,0.22);}
+.qtags{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px;}
+.qtag{
+  font-size:11px;color:rgba(255,255,255,0.38);
+  background:rgba(255,255,255,0.04);
+  border:1px solid rgba(255,255,255,0.08);
+  border-radius:20px;padding:2px 8px;
+  cursor:pointer;transition:all 0.15s;white-space:nowrap;
+}
+.qtag:hover{color:#c5bfff;border-color:rgba(108,99,255,0.38);}
+.send-btn{
+  width:32px;height:32px;border-radius:8px;
+  background:linear-gradient(135deg,#6c63ff,#9c6fff);
+  border:none;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  font-size:14px;flex-shrink:0;
+  box-shadow:0 3px 10px rgba(108,99,255,0.3);
+  transition:opacity 0.15s,transform 0.1s;
+}
+.send-btn:hover{opacity:.9;transform:translateY(-1px);}
+.send-btn:active{transform:translateY(0);}
+.input-tip{display:none;}
+
+/* ===== 手卡弹窗 ===== */
+.overlay{
+  display:none;position:fixed;inset:0;
+  background:rgba(0,0,0,0.65);backdrop-filter:blur(5px);
+  z-index:200;align-items:center;justify-content:center;
+}
+.overlay.show{display:flex;}
+.modal{
+  background:#1a1a2e;border:1px solid rgba(255,255,255,0.1);
+  border-radius:15px;width:90%;max-width:500px;
+  max-height:88vh;overflow-y:auto;padding:20px;position:relative;
+}
+.modal::-webkit-scrollbar{width:3px;}
+.modal::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.1);border-radius:2px;}
+.modal-close{position:absolute;top:13px;right:15px;font-size:18px;color:rgba(255,255,255,0.28);cursor:pointer;}
+.modal-close:hover{color:rgba(255,255,255,0.7);}
+.modal-ttl{font-size:14px;font-weight:700;color:#fff;margin-bottom:16px;}
+
+/* 手卡样式 */
+.hcard{border:2px solid #c5a96a;border-radius:11px;overflow:hidden;}
+.hc-top{background:linear-gradient(135deg,#8b1a1a,#c0392b);color:#fdf0d0;text-align:center;padding:13px 16px 11px;}
+.hc-shop{font-size:11px;opacity:.68;margin-bottom:3px;}
+.hc-product{font-size:16px;font-weight:700;line-height:1.3;}
+.hc-spec{font-size:11px;opacity:.62;margin-top:3px;}
+.hc-body{background:#fdf8ef;color:#2c2c2c;padding:13px 15px;}
+.hc-row{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px dashed rgba(0,0,0,0.08);}
+.hc-row:last-child{border:none;}
+.hc-lbl{font-size:11px;color:#888;}
+.hc-val{font-size:13px;font-weight:600;}
+.hc-val.red{color:#c0392b;}.hc-val.grn{color:#27ae60;}
+.hc-sell{background:#fff8ee;border:1px solid #f0d9a0;border-radius:7px;padding:9px 11px;margin:9px 0;}
+.hc-sell-ttl{font-size:11px;font-weight:700;color:#8b1a1a;margin-bottom:5px;}
+.hc-sell-li{font-size:11px;color:#444;padding:2px 0;}
+.hc-sell-li::before{content:"✅ ";}
+.hc-foot{background:#f5f0e8;padding:9px 15px;font-size:10px;color:#666;display:grid;grid-template-columns:1fr 1fr;gap:5px;}
+.hc-warn{background:#fff3cd;color:#856404;font-size:10px;padding:6px 13px;text-align:center;border-top:1px solid #ffc107;}
+
+/* ===== 数据源面板 - 自定义版 ===== */
+.datasource-panel{
+  display:none;position:fixed;right:0;top:50px;bottom:0;width:340px;
+  background:#111120;border-left:1px solid rgba(255,255,255,0.08);
+  z-index:100;overflow-y:auto;padding:18px 16px;
+}
+.datasource-panel.show{display:block;}
+.datasource-panel::-webkit-scrollbar{width:3px;}
+.datasource-panel::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.08);border-radius:2px;}
+.dp-title{font-size:13px;font-weight:700;color:#fff;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;}
+.dp-close{font-size:16px;color:rgba(255,255,255,0.3);cursor:pointer;}
+.dp-group{margin-bottom:16px;}
+.dp-group-title{font-size:10px;font-weight:600;color:rgba(255,255,255,0.35);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;}
+.dp-default-note{
+  display:flex;gap:10px;align-items:flex-start;
+  background:rgba(108,99,255,0.07);border:1px solid rgba(108,99,255,0.18);
+  border-radius:9px;padding:11px 13px;margin-bottom:16px;
+}
+.dp-note-icon{font-size:16px;flex-shrink:0;margin-top:1px;}
+.dp-note-title{font-size:12px;font-weight:600;color:rgba(255,255,255,0.65);margin-bottom:5px;}
+.dp-note-list{}
+.dp-note-item{font-size:10px;color:rgba(255,255,255,0.32);font-family:monospace;padding:1px 0;line-height:1.5;}
+.dp-custom-item{
+  display:flex;align-items:center;gap:8px;
+  padding:8px 10px;background:rgba(255,255,255,0.03);
+  border:1px solid rgba(255,255,255,0.06);border-radius:7px;
+  margin-bottom:6px;
+}
+.dp-custom-name{flex:1;font-size:11px;color:rgba(255,255,255,0.6);font-family:monospace;}
+.dp-custom-desc{font-size:10px;color:rgba(255,255,255,0.28);}
+.dp-custom-del{font-size:12px;color:rgba(255,255,255,0.2);cursor:pointer;flex-shrink:0;padding:0 4px;}
+.dp-custom-del:hover{color:#f87171;}
+.dp-add-area{margin-top:8px;}
+.dp-add-row{margin-bottom:7px;}
+.dp-input{
+  width:100%;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);
+  border-radius:7px;padding:8px 12px;font-size:12px;color:#e2e4f0;
+  font-family:monospace;outline:none;
+}
+.dp-input:focus{border-color:rgba(108,99,255,0.45);}
+.dp-input::placeholder{color:rgba(255,255,255,0.2);font-family:-apple-system,sans-serif;}
+.dp-add-btn{
+  width:100%;padding:9px;border-radius:7px;
+  background:rgba(108,99,255,0.15);border:1px solid rgba(108,99,255,0.3);
+  color:#a09cf0;font-size:12px;cursor:pointer;transition:all 0.15s;
+  font-family:inherit;
+}
+.dp-add-btn:hover{background:rgba(108,99,255,0.25);}
+
+/* 工具栏一行（框内底部） */
+.period-toolbar{
+  display:flex;align-items:center;gap:6px;
+  padding-top:8px;
+  border-top:1px solid rgba(255,255,255,0.06);
+  position:relative;
+  z-index:200;
+}
+.pt-left{
+  display:flex;align-items:center;gap:6px;flex:1;
+}
+.pt-pill{
+  display:flex;align-items:center;gap:5px;
+  padding:4px 10px;border-radius:20px;
+  font-size:12px;color:rgba(255,255,255,0.5);
+  background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);
+  cursor:pointer;transition:all 0.15s;white-space:nowrap;font-family:inherit;
+}
+.pt-pill.active,
+.pt-pill:hover{
+  background:rgba(108,99,255,0.18);border-color:rgba(108,99,255,0.4);
+  color:#c5bfff;
+}
+.pt-arrow{font-size:9px;opacity:0.5;}
+
+/* 下拉展开向上 */
+.period-picker{
+  display:none;
+  position:absolute;top:calc(100% + 8px);left:0;
+  background:#1a1a2e;border:1px solid rgba(255,255,255,0.12);
+  border-radius:12px;padding:10px 6px;z-index:500;
+  min-width:220px;max-height:320px;overflow-y:auto;
+  box-shadow:0 8px 32px rgba(0,0,0,0.5);
+}
+.period-picker.open{display:block;}
+.pp-group{margin-bottom:8px;}
+.pp-label{
+  font-size:10px;color:rgba(255,255,255,0.25);font-weight:600;
+  padding:4px 10px 2px;letter-spacing:0.5px;
+}
+.pp-item{
+  display:flex;align-items:center;gap:6px;
+  padding:7px 10px;border-radius:7px;
+  font-size:13px;color:rgba(255,255,255,0.65);
+  cursor:pointer;transition:background 0.1s,color 0.1s;
+  margin:0 0 1px;
+}
+.pp-item:hover,.pp-item.active{background:rgba(108,99,255,0.2);color:#d4d0ff;}
+.pp-badge{font-size:9px;background:rgba(251,191,36,0.18);color:#fbbf24;padding:1px 6px;border-radius:20px;font-weight:600;}
+.pp-new{font-size:9px;background:rgba(52,211,153,0.15);color:#34d399;padding:1px 6px;border-radius:20px;font-weight:600;}
+
+/* ===== Skill 选择器 ===== */
+.skill-pill{background:rgba(52,211,153,0.08)!important;border-color:rgba(52,211,153,0.25)!important;color:#34d399!important;}
+.skill-pill:hover{background:rgba(52,211,153,0.18)!important;}
+.skill-picker{
+  display:none;position:absolute;top:calc(100% + 8px);left:0;
+  background:#1a1a2e;border:1px solid rgba(255,255,255,0.12);
+  border-radius:12px;padding:10px;z-index:500;
+  width:340px;box-shadow:0 8px 32px rgba(0,0,0,0.5);
+}
+.skill-picker.open{display:block;}
+.sp-title{font-size:10px;color:rgba(255,255,255,0.3);font-weight:600;padding:0 4px 8px;letter-spacing:0.5px;}
+.sp-grid{display:flex;flex-direction:column;gap:4px;}
+.sp-item{
+  display:flex;align-items:center;gap:10px;
+  padding:8px 10px;border-radius:8px;
+  cursor:pointer;transition:background 0.1s;border:1px solid transparent;
+}
+.sp-item:hover{background:rgba(108,99,255,0.12);border-color:rgba(108,99,255,0.2);}
+.sp-item.active{background:rgba(52,211,153,0.08);border-color:rgba(52,211,153,0.25);}
+.sp-icon{font-size:20px;flex-shrink:0;width:28px;text-align:center;}
+.sp-name{font-size:12px;font-weight:600;color:#e2e4f0;}
+.sp-sub{font-size:10px;color:rgba(255,255,255,0.3);margin-top:1px;}
+
+/* ===== 模型选择器 ===== */
+.input-right-bar{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0;position:relative;}
+.model-selector{
+  display:flex;align-items:center;gap:5px;
+  padding:4px 10px;border-radius:20px;
+  font-size:11px;color:rgba(255,255,255,0.45);
+  background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);
+  cursor:pointer;font-family:inherit;white-space:nowrap;transition:all 0.15s;
+}
+.model-selector:hover{color:rgba(255,255,255,0.7);border-color:rgba(255,255,255,0.18);}
+.model-dot{width:6px;height:6px;border-radius:50%;background:#34d399;flex-shrink:0;}
+.model-picker{
+  display:none;position:absolute;top:calc(100% + 8px);right:0;
+  background:#1a1a2e;border:1px solid rgba(255,255,255,0.12);
+  border-radius:10px;padding:6px;z-index:500;
+  min-width:170px;box-shadow:0 8px 32px rgba(0,0,0,0.5);
+}
+.model-picker.open{display:block;}
+.mp-item{
+  padding:7px 10px;border-radius:6px;
+  font-size:12px;color:rgba(255,255,255,0.6);
+  cursor:pointer;transition:background 0.1s;
+}
+.mp-item:hover,.mp-item.active{background:rgba(108,99,255,0.2);color:#d4d0ff;}
+.mp-badge{font-size:9px;background:rgba(52,211,153,0.15);color:#34d399;padding:1px 6px;border-radius:20px;margin-left:4px;}
+
+/* ===== Token 积分栏 ===== */
+.token-bar{
+  display:flex;align-items:center;gap:7px;
+  padding:8px 10px;margin-bottom:6px;
+  background:rgba(255,255,255,0.03);border-radius:8px;
+  border:1px solid rgba(255,255,255,0.06);
+}
+.tb-icon{font-size:13px;}
+.tb-label{font-size:11px;color:rgba(255,255,255,0.35);flex:none;}
+.tb-prog{flex:1;height:4px;background:rgba(255,255,255,0.08);border-radius:2px;overflow:hidden;}
+.tb-fill{height:100%;background:linear-gradient(90deg,#6c63ff,#34d399);border-radius:2px;transition:width 0.3s;}
+.tb-pct{font-size:11px;color:rgba(255,255,255,0.4);flex:none;}
+</style>
+</head>
+<body style="background: rgb(13, 13, 20);">
+
+<!-- ===== 一级导航栏 ===== -->
+<div class="nav-rail" style="background: rgb(10, 10, 18);">
+  <div class="rail-logo">⚡</div>
+  <div class="rail-item" style="color: rgba(255, 255, 255, 0.3); font-size: 18px;"><span style="color: rgba(255, 255, 255, 0.3); font-size: 9px;">🏪</span><span style="color: rgba(255, 255, 255, 0.3); font-size: 9px;">商品库</span></div>
+  <div class="rail-item" style="color: rgba(255, 255, 255, 0.3); font-size: 18px;"><span style="color: rgba(255, 255, 255, 0.3); font-size: 9px;">🧠</span><span style="color: rgba(255, 255, 255, 0.3); font-size: 9px;">用户</span></div>
+  <div class="rail-item active" style="background: rgba(108, 99, 255, 0.2); color: rgb(197, 191, 255); font-size: 18px;"><span style="color: rgb(197, 191, 255); font-size: 9px;">📦</span><span style="color: rgb(197, 191, 255); font-size: 9px;">经营</span></div>
+  <div class="rail-item" style="color: rgba(255, 255, 255, 0.3); font-size: 18px;"><span style="color: rgba(255, 255, 255, 0.3); font-size: 9px;">📊</span><span style="color: rgba(255, 255, 255, 0.3); font-size: 9px;">洞察</span></div>
+</div>
+
+<!-- ===== 左侧二级侧边栏 ===== -->
+<div class="sidebar" style="background: rgb(17, 17, 32);">
+  <div class="sidebar-header">
+    <div class="sidebar-title" style="color: rgb(255, 255, 255); font-weight: 700; font-size: 13px;">📦 智能盘货</div>
+    <div class="sidebar-sub" style="color: rgba(255, 255, 255, 0.35); font-size: 10px;">按盘货时期选择场景</div>
+  </div>
+
+  <div class="sidebar-body">
+    <!-- 新建 -->
+    <button class="new-chat-btn" onclick="newChat()" style="background: rgba(108, 99, 255, 0.14); color: rgb(160, 156, 240); font-family: -apple-system; font-size: 13px;">
+      <span class="nc-plus" style="color: rgb(160, 156, 240); font-weight: 300; font-size: 16px;">＋</span><span style="color: rgb(160, 156, 240);">新建盘货需求</span>
+    </button>
+
+    <!-- 历史对话 -->
+    <div class="history-section" id="historySection" style="display:none;">
+      <div class="period-group-label" style="color: rgba(255, 255, 255, 0.22); font-weight: 600; font-size: 10px;">最近对话</div>
+      <div id="historyList"></div>
+    </div>
+  </div>
+
+  <div class="sidebar-footer">
+    <div class="token-bar" style="background: rgba(255, 255, 255, 0.03);">
+      <span class="tb-icon" style="color: rgb(226, 228, 240); font-size: 13px;">🔵</span>
+      <span class="tb-label" style="color: rgba(255, 255, 255, 0.35); font-size: 11px;">Token 积分</span>
+      <div class="tb-prog" style="background: rgba(255, 255, 255, 0.08);"><div class="tb-fill" style="width:53%"></div></div>
+      <span class="tb-pct" style="color: rgba(255, 255, 255, 0.4); font-size: 11px;">53%</span>
+    </div>
+    <div class="data-source-entry" onclick="toggleDSPanel()" style="color: rgba(255, 255, 255, 0.35); font-size: 11px;">
+      <span style="color: rgba(255, 255, 255, 0.35);">🗄️</span>
+      <span style="color: rgba(255, 255, 255, 0.35);">数据底表配置</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 主区域 ===== -->
+<div class="main" id="mainArea">
+  <!-- Header -->
+  <div class="header" style="background: rgba(13, 13, 20, 0.98);">
+    <div class="breadcrumb" style="color: rgba(255, 255, 255, 0.3); font-size: 12px;">
+      <span style="color: rgba(255, 255, 255, 0.3);">AI 商品经营</span>
+      <span style="color:rgba(255,255,255,.12)">/</span>
+      <span class="cur" id="headerPeriodName" style="color: rgb(197, 191, 255); font-weight: 600;">智能盘货 · 618 大促</span>
+    </div>
+    <div class="header-r">
+      <span class="hbadge" style="background: rgba(108, 99, 255, 0.15); color: rgb(160, 156, 240); font-size: 10px;">Beta</span>
+      <div class="avatar">产</div>
+    </div>
+  </div>
+
+  <!-- Chat -->
+  <div class="chat-wrap">
+    <!-- 输入框（始终在顶部）-->
+    <div class="input-wrap" id="inputWrap">
+      <div class="input-bar">
+        <div class="input-inner" style="background: rgba(255, 255, 255, 0.05);">
+          <textarea class="inp" id="inp" rows="2" placeholder="请输入你的盘货诉求，例如：618大促100-500元滋补类礼盒商品货盘，关注历史爆发+已报名" style="color: rgb(226, 228, 240); font-family: -apple-system; font-size: 14px;"></textarea>
+          <div class="period-toolbar" id="periodToolbar">
+            <div class="pt-left">
+              <button class="pt-pill skill-pill" onclick="toggleSkillPicker(event)" style="background: rgba(52, 211, 153, 0.08); color: rgb(52, 211, 153); font-family: -apple-system; font-size: 12px;">
+                <span style="font-size: 11px; color: rgb(52, 211, 153);">▦</span>
+                <span style="color: rgb(52, 211, 153);">技能</span>
+                <span class="pt-arrow" style="color: rgb(52, 211, 153); font-size: 9px;">▾</span>
+              </button>
+              <button class="pt-pill active" id="ptCurrent" onclick="togglePeriodPicker(event)" style="background: rgba(108, 99, 255, 0.18); color: rgb(197, 191, 255); font-family: -apple-system; font-size: 12px;">
+                <span id="ptIcon" style="color: rgb(197, 191, 255);">🔥</span>
+                <span id="ptLabel" style="color: rgb(197, 191, 255);">618 大促</span>
+                <span class="pt-arrow" style="color: rgb(197, 191, 255); font-size: 9px;">▾</span>
+              </button>
+              <!-- 技能下拉（向下展开）-->
+              <div class="skill-picker" id="skillPicker" style="background: rgb(26, 26, 46);">
+                <div class="sp-title" style="color: rgba(255, 255, 255, 0.3); font-weight: 600; font-size: 10px;">技能箱 · 一期 5 个 Skill</div>
+                <div class="sp-grid">
+                  <div class="sp-item active" onclick="selectSkill('pan618',event)" style="background: rgba(52, 211, 153, 0.08);">
+                    <span class="sp-icon" style="color: rgb(226, 228, 240); font-size: 20px;">🔥</span>
+                    <div class="sp-info"><div class="sp-name" style="color: rgb(226, 228, 240); font-weight: 600; font-size: 12px;">618 大促盘货</div><div class="sp-sub" style="color: rgba(255, 255, 255, 0.3); font-size: 10px;">招商活动已报名商品</div></div>
+                  </div>
+                  <div class="sp-item" onclick="selectSkill('panNew',event)">
+                    <span class="sp-icon" style="color: rgb(226, 228, 240); font-size: 20px;">✨</span>
+                    <div class="sp-info"><div class="sp-name" style="color: rgb(226, 228, 240); font-weight: 600; font-size: 12px;">新品货盘</div><div class="sp-sub" style="color: rgba(255, 255, 255, 0.3); font-size: 10px;">站外爆品追踪</div></div>
+                  </div>
+                  <div class="sp-item" onclick="selectSkill('panDuanwu',event)">
+                    <span class="sp-icon" style="color: rgb(226, 228, 240); font-size: 20px;">🏯</span>
+                    <div class="sp-info"><div class="sp-name" style="color: rgb(226, 228, 240); font-weight: 600; font-size: 12px;">端午节货盘</div><div class="sp-sub" style="color: rgba(255, 255, 255, 0.3); font-size: 10px;">节假日礼品选品</div></div>
+                  </div>
+                  <div class="sp-item" onclick="selectSkill('panSeason',event)">
+                    <span class="sp-icon" style="color: rgb(226, 228, 240); font-size: 20px;">☀️</span>
+                    <div class="sp-info"><div class="sp-name" style="color: rgb(226, 228, 240); font-weight: 600; font-size: 12px;">季节性货盘</div><div class="sp-sub" style="color: rgba(255, 255, 255, 0.3); font-size: 10px;">夏季防晒/清凉</div></div>
+                  </div>
+                  <div class="sp-item" onclick="selectSkill('diagSingle',event)">
+                    <span class="sp-icon" style="color: rgb(226, 228, 240); font-size: 20px;">🔍</span>
+                    <div class="sp-info"><div class="sp-name" style="color: rgb(226, 228, 240); font-weight: 600; font-size: 12px;">单品诊断</div><div class="sp-sub" style="color: rgba(255, 255, 255, 0.3); font-size: 10px;">CPV / 价格带 / 竞争力</div></div>
+                  </div>
+                </div>
+              </div>
+              <!-- 时期下拉（向下展开）-->
+              <div class="period-picker" id="periodPicker" style="background: rgb(26, 26, 46);">
+                <div class="pp-group">
+                  <div class="pp-label" style="color: rgba(255, 255, 255, 0.25); font-weight: 600; font-size: 10px;">大促期间</div>
+                  <div class="pp-item" data-period="promo_618" onclick="selectPeriod('promo_618')" style="color: rgba(255, 255, 255, 0.65); font-size: 13px;"><span style="color: rgba(255, 255, 255, 0.65); font-size: 13px;">🔥 618 大促 </span><span class="pp-badge" style="background: rgba(251, 191, 36, 0.18); color: rgb(251, 191, 36); font-weight: 600; font-size: 9px;">热门</span></div>
+                  <div class="pp-item" data-period="promo_1111" onclick="selectPeriod('promo_1111')" style="color: rgba(255, 255, 255, 0.65); font-size: 13px;">🛒 双十一</div>
+                  <div class="pp-item" data-period="promo_1212" onclick="selectPeriod('promo_1212')" style="color: rgba(255, 255, 255, 0.65); font-size: 13px;">🎄 双十二</div>
+                </div>
+                <div class="pp-group">
+                  <div class="pp-label" style="color: rgba(255, 255, 255, 0.25); font-weight: 600; font-size: 10px;">季节性货盘</div>
+                  <div class="pp-item" data-period="season_spring" onclick="selectPeriod('season_spring')" style="color: rgba(255, 255, 255, 0.65); font-size: 13px;">🌸 春季货盘</div>
+                  <div class="pp-item" data-period="season_summer" onclick="selectPeriod('season_summer')" style="color: rgba(255, 255, 255, 0.65); font-size: 13px;">☀️ 夏季货盘</div>
+                  <div class="pp-item" data-period="season_autumn" onclick="selectPeriod('season_autumn')" style="color: rgba(255, 255, 255, 0.65); font-size: 13px;"><span style="color: rgba(255, 255, 255, 0.65); font-size: 13px;">🍂 秋冬滋补 </span><span class="pp-badge" style="background: rgba(251, 191, 36, 0.18); color: rgb(251, 191, 36); font-weight: 600; font-size: 9px;">时效</span></div>
+                </div>
+                <div class="pp-group">
+                  <div class="pp-label" style="color: rgba(255, 255, 255, 0.25); font-weight: 600; font-size: 10px;">节假日货盘</div>
+                  <div class="pp-item" data-period="festival_newyear" onclick="selectPeriod('festival_newyear')" style="color: rgba(255, 255, 255, 0.65); font-size: 13px;">🧧 年货节</div>
+                  <div class="pp-item" data-period="festival_valentine" onclick="selectPeriod('festival_valentine')" style="color: rgba(255, 255, 255, 0.65); font-size: 13px;">💝 情人节礼品</div>
+                  <div class="pp-item" data-period="festival_mothers" onclick="selectPeriod('festival_mothers')" style="color: rgba(255, 255, 255, 0.65); font-size: 13px;">💐 母亲节礼品</div>
+                </div>
+                <div class="pp-group">
+                  <div class="pp-label" style="color: rgba(255, 255, 255, 0.25); font-weight: 600; font-size: 10px;">其他</div>
+                  <div class="pp-item" data-period="newitem" onclick="selectPeriod('newitem')" style="color: rgba(255, 255, 255, 0.65); font-size: 13px;"><span style="color: rgba(255, 255, 255, 0.65); font-size: 13px;">✨ 站外新品追踪 </span><span class="pp-new" style="background: rgba(52, 211, 153, 0.15); color: rgb(52, 211, 153); font-weight: 600; font-size: 9px;">NEW</span></div>
+                  <div class="pp-item" data-period="daily" onclick="selectPeriod('daily')" style="color: rgba(255, 255, 255, 0.65); font-size: 13px;">📋 日常选品</div>
+                </div>
+              </div>
+            </div>
+            <!-- 右侧：模型 + 发送 -->
+            <button class="model-selector" onclick="toggleModelPicker(event)" id="modelBtn" style="background: rgba(255, 255, 255, 0.04); color: rgba(255, 255, 255, 0.45); font-family: -apple-system; font-size: 11px;">
+              <span class="model-dot" style="background: rgb(52, 211, 153);"></span>
+              <span id="modelName" style="color: rgba(255, 255, 255, 0.45);">Claude Sonnet 4.6</span>
+              <span class="pt-arrow" style="color: rgba(255, 255, 255, 0.45); font-size: 9px;">▾</span>
+            </button>
+            <div class="model-picker" id="modelPicker" style="background: rgb(26, 26, 46);">
+              <div class="mp-item active" onclick="selectModel('Claude Sonnet 4.6',this)" style="background: rgba(108, 99, 255, 0.2); color: rgb(212, 208, 255); font-size: 12px;"><span style="color: rgb(212, 208, 255); font-size: 12px;">Claude Sonnet 4.6 </span><span class="mp-badge" style="background: rgba(52, 211, 153, 0.15); color: rgb(52, 211, 153); font-size: 9px;">默认</span></div>
+              <div class="mp-item" onclick="selectModel('智能盘货 Skill',this)" style="color: rgba(255, 255, 255, 0.6); font-size: 12px;">✨ 智能盘货 Skill</div>
+              <div class="mp-item" onclick="selectModel('Qwen-Max',this)" style="color: rgba(255, 255, 255, 0.6); font-size: 12px;">Qwen-Max</div>
+              <div class="mp-item" onclick="selectModel('DeepSeek-V3',this)" style="color: rgba(255, 255, 255, 0.6); font-size: 12px;">DeepSeek-V3</div>
+              <div class="mp-item" onclick="selectModel('MyFlicker Auto',this)" style="color: rgba(255, 255, 255, 0.6); font-size: 12px;">MyFlicker Auto</div>
+            </div>
+            <button class="send-btn" onclick="sendMsg()" title="发送" style="background: linear-gradient(135deg, rgb(108, 99, 255), rgb(156, 111, 255)); color: rgb(0, 0, 0); font-size: 14px;">▶</button>
+          </div>
+        </div>
+        <div class="input-tip-public" style="color: rgba(255, 255, 255, 0.2); font-size: 11px;">当前模型为公有云模型，请勿外泄公司内部信息</div>
+      </div>
+    </div>
+
+    <!-- 消息列表（空态也在这里）-->
+    <div class="messages" id="messages" style="padding-bottom: 0px; padding-top: 0px;">
+      <div class="empty-state" id="emptyState">
+        <div class="empty-icon" id="emptyIcon" style="color: rgb(226, 228, 240); font-size: 48px;">🔥</div>
+        <div class="empty-title" id="emptyTitle" style="color: rgb(255, 255, 255); font-weight: 700; font-size: 20px;">618 大促盘货</div>
+        <div class="empty-sub" id="emptySub" style="color: rgba(255, 255, 255, 0.38); font-size: 13px;">告诉我你的商品需求，我将基于历史爆发、近期爆品、价格带、佣金机制等多维数据为你生成货盘清单</div>
+        <div class="empty-period-label" id="emptyPeriodLabel" style="color: rgba(255, 255, 255, 0.25); font-size: 11px;">推荐场景 · 提前约 1 个月开始盘货</div>
+        <div class="suggest-grid" id="suggestGrid"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 数据底表配置面板（自定义版）===== -->
+<div class="datasource-panel" id="dsPanel" style="background: rgb(17, 17, 32);">
+  <div class="dp-title" style="color: rgb(255, 255, 255); font-weight: 700; font-size: 13px;"><span style="color: rgb(255, 255, 255); font-weight: 700; font-size: 13px;">
+    🗄️ 数据底表配置
+    </span><span class="dp-close" onclick="toggleDSPanel()" style="color: rgba(255, 255, 255, 0.3); font-size: 16px;">✕</span>
+  </div>
+
+  <!-- 默认表说明 -->
+  <div class="dp-default-note" style="background: rgba(108, 99, 255, 0.07);">
+    <div class="dp-note-icon" style="color: rgb(226, 228, 240); font-size: 16px;">ℹ️</div>
+    <div>
+      <div class="dp-note-title" style="color: rgba(255, 255, 255, 0.65); font-weight: 600; font-size: 12px;">已默认接入核心底表</div>
+      <div class="dp-note-list">
+        <div class="dp-note-item" style="color: rgba(255, 255, 255, 0.32); font-family: monospace; font-size: 10px;">· ks_plateco.ads_ks_intr_itm_nd（商品动销宽表）</div>
+        <div class="dp-note-item" style="color: rgba(255, 255, 255, 0.32); font-family: monospace; font-size: 10px;">· ks_plateco_core.dim_eco_itm_info（商品信息主表）</div>
+        <div class="dp-note-item" style="color: rgba(255, 255, 255, 0.32); font-family: monospace; font-size: 10px;">· kwaishop_selection_delivery.llm_item_attribute_explode_kv_res（AI商品库）</div>
+        <div class="dp-note-item" style="margin-top: 6px; color: rgba(255, 255, 255, 0.45); font-family: monospace; font-size: 10px;">— 招商链路表（已接入）—</div>
+        <div class="dp-note-item" style="color: rgba(255, 255, 255, 0.32); font-family: monospace; font-size: 10px;">· ks_plateco_core.dwd_ks_inv_seller_pre_report_df（招商预报名明细）</div>
+        <div class="dp-note-item" style="color: rgba(255, 255, 255, 0.32); font-family: monospace; font-size: 10px;">· ks_plateco_core.dwd_ks_inv_seller_module_report_df（子活动报名明细）</div>
+        <div class="dp-note-item" style="color: rgba(255, 255, 255, 0.32); font-family: monospace; font-size: 10px;">· ks_plateco_core.fact_cmpn_acty_entry_df（商品提报审核，status=4审核成功）</div>
+        <div class="dp-note-item" style="color: rgba(255, 255, 255, 0.32); font-family: monospace; font-size: 10px;">· ks_plateco_core.dim_ks_acty_module_info_df（子活动配置维表）</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 自定义数据源列表 -->
+  <div class="dp-group">
+    <div class="dp-group-title" style="color: rgba(255, 255, 255, 0.35); font-weight: 600; font-size: 10px;">自定义数据源</div>
+    <div id="customTableList"></div>
+
+    <!-- 添加输入区 -->
+    <div class="dp-add-area">
+      <div class="dp-add-row">
+        <input class="dp-input" id="dpTableName" placeholder="输入表名称，如 db.table_name" style="background: rgba(255, 255, 255, 0.04); color: rgb(226, 228, 240); font-family: monospace; font-size: 12px;">
+      </div>
+      <div class="dp-add-row">
+        <input class="dp-input" id="dpTableDesc" placeholder="用途说明（选填）" style="background: rgba(255, 255, 255, 0.04); color: rgb(226, 228, 240); font-family: monospace; font-size: 12px;">
+      </div>
+      <button class="dp-add-btn" onclick="addCustomTable()" style="background: rgba(108, 99, 255, 0.15); color: rgb(160, 156, 240); font-family: -apple-system; font-size: 12px;">＋ 添加数据源</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 手卡弹窗 ===== -->
+<div class="overlay" id="overlay" onclick="closeModal(event)" style="background: rgba(0, 0, 0, 0.65);">
+  <div class="modal" id="modal" style="background: rgb(26, 26, 46);">
+    <div class="modal-close" onclick="closeHC()" style="color: rgba(255, 255, 255, 0.28); font-size: 18px;">✕</div>
+    <div class="modal-ttl" style="color: rgb(255, 255, 255); font-weight: 700; font-size: 14px;">📄 AI 生成商品手卡</div>
+    <div id="hcContent"></div>
+  </div>
+</div>
+
+<!-- ===== 图片放大灯箱 ===== -->
+<div class="img-lightbox" id="imgLightbox" onclick="closeImgLightbox()" style="background: rgba(0, 0, 0, 0.82);">
+  <div class="img-lightbox-inner" onclick="event.stopPropagation()" style="background: rgb(26, 26, 46);">
+    <div class="ilb-img">
+      <div class="ilb-img-label" style="color: rgba(255, 255, 255, 0.4); font-weight: 600; font-size: 16px;">商品图</div>
+      <div class="ilb-img-sub" style="color: rgba(255, 255, 255, 0.2); font-size: 11px;">（此处展示真实商品主图）</div>
+    </div>
+    <div class="ilb-name" id="ilbName" style="color: rgb(232, 234, 240); font-weight: 600; font-size: 13px;"></div>
+    <div class="ilb-shop" id="ilbShop" style="color: rgba(255, 255, 255, 0.35); font-size: 11px;"></div>
+    <div class="ilb-close" onclick="closeImgLightbox()" style="color: rgba(255, 255, 255, 0.3); font-size: 11px;">关闭</div>
+  </div>
+</div>
+<script>
+// ===== 时期配置数据 =====
+const PERIODS = {
+  promo_618: {
+    name:'618 大促',icon:'🔥',headerName:'智能盘货 · 618 大促',
+    sub:'基于历史爆发、近期爆品、价格带、佣金机制等多维数据为你生成货盘清单',
+    periodLabel:'推荐提前约 1 个月开始盘货 · 重点关注历史爆品 & 大促价格带',
+    placeholder:'例如：618大促滋补行业100-500元区间的礼盒，帮我自动生成对应货盘',
+    suggests:[
+      {icon:'🫙',title:'滋补礼盒 100-500元',desc:'618大促滋补行业礼盒，按历史爆发排序'},
+      {icon:'💄',title:'美妆护肤爆品',desc:'618期间历史爆发美妆单品，高佣优先'},
+      {icon:'🏠',title:'家居囤货爆品',desc:'618必囤家居好物，重点看增速和价格带'},
+      {icon:'🧃',title:'食品饮料爆品',desc:'618食饮大促清单，活动报名商品优先'},
+    ],
+    qtags:['🔥 历史爆发优先','💰 100-500元','📦 礼盒装','✅ 已报名618','📈 增速>30%'],
+    categoryKey:'promo_618',
+  },
+  promo_1111: {
+    name:'双十一',icon:'🛒',headerName:'智能盘货 · 双十一',
+    sub:'双十一是全年最大促节，重点看价格力、库存深度和达人合作资源',
+    periodLabel:'推荐提前约 1 个月开始盘货 · 重点关注价格竞争力 & 库存资源',
+    placeholder:'例如：双十一3C数码类目爆品，价格500-2000元，推荐10款',
+    suggests:[
+      {icon:'📱',title:'3C数码旗舰款',desc:'双十一3C爆品，品牌官方直营优先'},
+      {icon:'👗',title:'服装服饰爆品',desc:'双十一女装冬款，价格100-300元'},
+      {icon:'🧴',title:'美妆大套装礼盒',desc:'双十一囤货套装，高佣高复购'},
+      {icon:'🛋️',title:'家居大件爆品',desc:'双十一家电/家居，满减力度大'},
+    ],
+    qtags:['🛒 双十一专属','💰 500-2000元','🏷️ 官方直营','📦 套装礼盒'],
+    categoryKey:'promo_1111',
+  },
+  promo_1212: {
+    name:'双十二',icon:'🎄',headerName:'智能盘货 · 双十二',
+    sub:'双十二主打年终收尾，重点关注库存清仓和节日礼品',
+    periodLabel:'双十二 · 年终节日收尾盘货',
+    placeholder:'例如：双十二冬季护肤类目爆品，价格50-150元',
+    suggests:[
+      {icon:'🧴',title:'冬季护肤爆品',desc:'双十二冬季护肤清单，补水保湿优先'},
+      {icon:'🎁',title:'年终礼品礼盒',desc:'年终送礼必备，高颜值礼盒优先'},
+      {icon:'🧣',title:'冬季服饰爆品',desc:'双十二冬装清单，保暖功能为主'},
+      {icon:'🍵',title:'冬季滋补饮品',desc:'双十二滋补类，养生礼盒好物'},
+    ],
+    qtags:['🎄 双十二专属','💰 50-150元','❄️ 冬季属性','🎁 礼盒装'],
+    categoryKey:'promo_1212',
+  },
+  season_spring: {
+    name:'春季货盘',icon:'🌸',headerName:'智能盘货 · 春季货盘',
+    sub:'春季货盘关注换季需求，重点品类：防晒、春装、踏青户外、春日美食',
+    periodLabel:'季节性货盘 · 提前约 2 周准备',
+    placeholder:'例如：春季防晒类目爆品，SPF50+，价格50-150元',
+    suggests:[
+      {icon:'☀️',title:'春季防晒爆品',desc:'春日防晒必备，SPF50+，轻薄型'},
+      {icon:'👗',title:'春季新款服饰',desc:'春装换季爆品，碎花/素色优先'},
+      {icon:'🌿',title:'户外踏青装备',desc:'郊游踏青必备好物，轻量化优先'},
+      {icon:'🍓',title:'春季时令食品',desc:'春日鲜食/饮品，应季属性强'},
+    ],
+    qtags:['🌸 春季属性','💰 50-200元','☀️ 防晒','🌿 户外'],
+    categoryKey:'season_spring',
+  },
+  season_summer: {
+    name:'夏季货盘',icon:'☀️',headerName:'智能盘货 · 夏季货盘',
+    sub:'夏季重点品类：防晒、清凉、夏日饮品、泳装、空调服',
+    periodLabel:'季节性货盘 · 提前约 2 周准备',
+    placeholder:'例如：夏季冰丝防晒衣，UPF50+，价格50-150元，女装为主',
+    suggests:[
+      {icon:'🧊',title:'夏季防晒冰丝',desc:'夏日防晒必备，冰丝/速干面料'},
+      {icon:'🍦',title:'夏季清凉饮品',desc:'夏日饮品/冷饮，高复购爆品'},
+      {icon:'🏊',title:'泳装/户外装备',desc:'夏季水上运动，泳装泳镜'},
+      {icon:'💦',title:'补水保湿护肤',desc:'夏日补水爆品，轻薄型优先'},
+    ],
+    qtags:['☀️ 夏季属性','❄️ 冰感/清凉','💰 30-150元','🏖️ 户外/泳装'],
+    categoryKey:'season_summer',
+  },
+  season_autumn: {
+    name:'秋冬滋补',icon:'🍂',headerName:'智能盘货 · 秋冬滋补',
+    sub:'秋冬滋补是传统旺季，重点品类：燕窝、花胶、虫草、阿胶、参类礼盒',
+    periodLabel:'季节性货盘 · 秋冬是滋补大类高峰期',
+    placeholder:'例如：秋冬滋补礼盒，燕窝/花胶/阿胶，价格200-800元',
+    suggests:[
+      {icon:'🫙',title:'燕窝礼盒爆品',desc:'秋冬滋补燕窝，即食型/干品，礼盒装'},
+      {icon:'🍯',title:'阿胶膏/滋补膏',desc:'阿胶固元膏，秋冬养生必备'},
+      {icon:'🌿',title:'花胶鸡汤礼包',desc:'花胶滋补礼包，中老年人群'},
+      {icon:'🎁',title:'参类高端礼盒',desc:'人参/西洋参，500元以上礼盒'},
+    ],
+    qtags:['🍂 秋冬滋补','💰 200-800元','🎁 礼盒装','👨‍👩‍👧 送礼人群'],
+    categoryKey:'season_autumn',
+  },
+  festival_newyear: {
+    name:'年货节',icon:'🧧',headerName:'智能盘货 · 年货节',
+    sub:'年货节关注去年同期售卖表现，重点品类：零食礼包、坚果、酒水、春联福字',
+    periodLabel:'节假日货盘 · 重点参考去年同期爆品',
+    placeholder:'例如：年货节坚果礼盒，价格50-200元，适合全家囤货',
+    suggests:[
+      {icon:'🥜',title:'坚果零食礼盒',desc:'年货必备坚果大礼包，高性价比'},
+      {icon:'🍷',title:'白酒/果酒礼盒',desc:'过年送礼酒类，品牌礼盒优先'},
+      {icon:'🧧',title:'春联/年货装饰',desc:'年味十足装饰品，节日氛围感'},
+      {icon:'🐟',title:'腊味/年货特产',desc:'各地特产腊肉年货，地理标志'},
+    ],
+    qtags:['🧧 年货节','💰 50-300元','🎁 礼盒装','🔴 年味属性'],
+    categoryKey:'festival_newyear',
+  },
+  festival_valentine: {
+    name:'情人节礼品',icon:'💝',headerName:'智能盘货 · 情人节礼品',
+    sub:'情人节重点品类：鲜花、巧克力、香水、珠宝饰品、情侣礼盒',
+    periodLabel:'节假日货盘 · 情人节高颜值礼品',
+    placeholder:'例如：情人节礼品，巧克力/香水，价格100-500元，送女生',
+    suggests:[
+      {icon:'🌹',title:'鲜花/玫瑰礼盒',desc:'情人节鲜花，当日达，高颜值礼盒'},
+      {icon:'🍫',title:'精品巧克力礼盒',desc:'情人节进口巧克力，高颜值包装'},
+      {icon:'💐',title:'香水/香氛礼盒',desc:'情人节香水，品牌正装/礼盒'},
+      {icon:'💍',title:'饰品/首饰礼盒',desc:'925银/轻奢饰品，情侣款'},
+    ],
+    qtags:['💝 情人节','💰 100-500元','💌 送礼','🌹 高颜值'],
+    categoryKey:'festival_valentine',
+  },
+  festival_mothers: {
+    name:'母亲节礼品',icon:'💐',headerName:'智能盘货 · 母亲节礼品',
+    sub:'母亲节重点品类：鲜花、护肤品、食补滋养、家居实用好物',
+    periodLabel:'节假日货盘 · 母亲节孝心礼品',
+    placeholder:'例如：母亲节送妈妈的礼品，护肤品/滋补品，价格100-400元',
+    suggests:[
+      {icon:'💐',title:'鲜花礼盒',desc:'母亲节鲜花，百合/康乃馨为主'},
+      {icon:'🧴',title:'抗老护肤礼盒',desc:'妈妈护肤套装，抗老保湿优先'},
+      {icon:'🫙',title:'滋补养生礼盒',desc:'送妈妈的滋补好物，燕窝/阿胶'},
+      {icon:'🏠',title:'家居实用礼品',desc:'妈妈爱用的家居好物，实用优先'},
+    ],
+    qtags:['💐 母亲节','💰 100-400元','👩 妈妈适用','🎁 精美礼盒'],
+    categoryKey:'festival_mothers',
+  },
+  newitem: {
+    name:'站外新品追踪',icon:'✨',headerName:'智能盘货 · 站外新品追踪',
+    sub:'追踪淘宝/拼多多/抖音站外爆品，参考蝉妈妈/飞瓜，发现潜力新品',
+    periodLabel:'新品货盘 · 提前约 1 周追踪站外新品',
+    placeholder:'例如：近30天抖音/淘宝爆发的美妆新品，价格30-100元，站内未爆',
+    suggests:[
+      {icon:'📱',title:'站外美妆新品',desc:'抖音/淘宝近期爆发美妆，站内潜力品'},
+      {icon:'🏠',title:'站外家居新品',desc:'拼多多近期黑马家居单品'},
+      {icon:'👟',title:'站外运动新品',desc:'站外运动爆品，潜力趋势'},
+      {icon:'🍃',title:'站外健康食品新品',desc:'养生/无糖类新品，健康趋势'},
+    ],
+    qtags:['✨ 站外新品','📈 近30天爆发','🎯 站内未爆','💰 30-150元'],
+    categoryKey:'newitem',
+  },
+  daily: {
+    name:'日常选品',icon:'📋',headerName:'智能盘货 · 日常选品',
+    sub:'日常选品关注高动销、高佣金、高复购商品，覆盖全品类',
+    periodLabel:'日常盘货 · 综合销量/佣金/增速多维评估',
+    placeholder:'例如：近30天美妆个护类目销量增速最快的商品，价格30-80元',
+    suggests:[
+      {icon:'💄',title:'美妆个护日常爆品',desc:'近30天高增速美妆单品，佣金25%+'},
+      {icon:'🏠',title:'家居日常爆品',desc:'高复购家居好物，搜索热度高'},
+      {icon:'🥗',title:'健康食品爆品',desc:'无糖/低卡/0添加，健康趋势品'},
+      {icon:'👗',title:'服装日常爆品',desc:'款式百搭，高动销服装单品'},
+    ],
+    qtags:['📋 日常选品','📈 增速优先','💰 佣金>20%','♻️ 高复购'],
+    categoryKey:'daily',
+  },
+};
+
+// ===== 商品数据库（按时期分类）=====
+const PRODUCT_DB = {
+  // 618大促综合库（多品类，按查询品类关键词后会切到对应专库，这里作兜底）
+  promo_618: [
+    {emoji:'📱',name:'小米 14 Pro 5G 旗舰手机 512GB',shop:'小米官方旗舰店',price:'¥4599',live:'¥4299',com:'8%',sales:'32,000+',growth:'+88%',tags:['5G旗舰','618爆款','数码'],act:true,brand:'T2K品牌',extraTags:['5G旗舰','数码'],shelf:'1年保修',crowd:'年轻人换机、数码爱好者',delivery:'顺丰次日达',selling:['骁龙8 Gen3旗舰芯片','徕卡光学三摄，夜景超清','IP68防尘防水','618大促直降300元']},
+    {emoji:'🧴',name:'珀莱雅 双抗精华 2.0 第二代 30ml',shop:'珀莱雅官方旗舰店',price:'¥269',live:'¥229',com:'28%',sales:'58,000+',growth:'+95%',tags:['双抗精华','国货之光','618爆品'],act:true,brand:'国货之光',extraTags:['双抗精华','618爆品'],shelf:'3年',crowd:'抗氧化护肤、全年龄女性',delivery:'快递包邮 48h内',selling:['A醇+SOD双抗氧化经典配方','早C晚A搭档，抗老稳定','618买一送一，性价比巨高','第二代升级，刺激性更低']},
+    {emoji:'🏠',name:'戴森 V15 Detect 无线吸尘器',shop:'戴森官方旗舰店',price:'¥4490',live:'¥3990',com:'6%',sales:'8,800+',growth:'+45%',tags:['戴森','家电','618家居'],act:true,brand:'T2K品牌',extraTags:['家电','618家居'],shelf:'2年保修',crowd:'精致家居人群、宠物家庭',delivery:'顺丰包邮 次日达',selling:['激光显尘技术，肉眼可见灰尘','60分钟超长续航','自动感应地面调节吸力','618立减500，到手3990']},
+    {emoji:'🫙',name:'东阿阿胶 桃花姬阿胶糕 400g 礼盒',shop:'东阿阿胶官方旗舰店',price:'¥258',live:'¥228',com:'28%',sales:'8,600+',growth:'+62%',tags:['阿胶','滋补礼盒','618大促'],act:true,brand:'老字号品牌',extraTags:['阿胶','滋补礼盒'],shelf:'12个月',crowd:'女性养生、送礼人群',delivery:'顺丰包邮 48h内',selling:['东阿正宗阿胶，产地直供','桃花姬配方：阿胶+红枣+核桃','即食设计，无需加热','618大促价，买2件再减50']},
+    {emoji:'👟',name:'耐克 Air Max 270 男女运动跑鞋',shop:'Nike官方旗舰店',price:'¥899',live:'¥749',com:'12%',sales:'22,400+',growth:'+68%',tags:['耐克','运动','618大促'],act:true,brand:'T2K品牌',extraTags:['运动','618大促'],shelf:'2年',crowd:'运动爱好者、潮流人士',delivery:'快递包邮 48h内',selling:['超大气垫，缓震回弹出色','轻量透气网面鞋身','男女同款多色可选','618直降150元，年度最低价']},
+    {emoji:'☕',name:'隅田川 精品挂耳咖啡 30包礼盒',shop:'隅田川旗舰店',price:'¥98',live:'¥79',com:'20%',sales:'88,000+',growth:'+135%',tags:['挂耳咖啡','精品咖啡','618食饮'],act:true,brand:'S12品牌',extraTags:['精品咖啡','618食饮'],shelf:'12个月',crowd:'上班族、咖啡爱好者',delivery:'快递包邮 48h内',selling:['SOE单产区精品豆，8种风味','氮气锁鲜，开袋即用','30包大礼盒，够喝一个月','618囤货首选，高复购']},
+  ],
+  // 电子设备/3C专库（任意时期+电子设备关键词 → 调用此库）
+  cat_electronics: [
+    {emoji:'📱',name:'小米 14 Pro 5G 旗舰手机 512GB',shop:'小米官方旗舰店',price:'¥4599',live:'¥4299',com:'8%',sales:'32,000+',growth:'+88%',tags:['5G旗舰','小米','618爆款'],act:true,brand:'T2K品牌',extraTags:['5G旗舰','618爆款'],shelf:'1年保修',crowd:'年轻人换机、数码爱好者',delivery:'顺丰次日达',selling:['骁龙8 Gen3顶级旗舰芯片','徕卡光学三摄，夜景超清','IP68防尘防水','618大促直降300元，史低价']},
+    {emoji:'🎧',name:'索尼 WF-1000XM5 真无线降噪耳机',shop:'Sony官方旗舰店',price:'¥1699',live:'¥1499',com:'10%',sales:'15,200+',growth:'+72%',tags:['主动降噪','索尼','降噪旗舰'],act:true,brand:'T2K品牌',extraTags:['降噪旗舰'],shelf:'1年保修',crowd:'商务出行、音乐爱好者',delivery:'顺丰次日达',selling:['业界顶级主动降噪，消噪-42dB','8小时续航+充电盒共24小时','轻巧佩戴，通话质量出色','618价格历史新低']},
+    {emoji:'💻',name:'Apple MacBook Air M3 13寸 16GB',shop:'苹果官方旗舰店',price:'¥9499',live:'¥8999',com:'5%',sales:'6,200+',growth:'+42%',tags:['MacBook','M3芯片','轻薄本'],act:true,brand:'T2K品牌',extraTags:['轻薄本'],shelf:'1年保修',crowd:'设计师、学生、白领',delivery:'顺丰次日达',selling:['M3芯片，性能提升35%','续航18小时，全天不插电','无风扇静音设计','618降价500元']},
+    {emoji:'📷',name:'索尼 ZV-E10 II 微单相机 套装',shop:'Sony官方旗舰店',price:'¥4299',live:'¥3899',com:'8%',sales:'4,800+',growth:'+65%',tags:['微单','Vlog','索尼'],act:true,brand:'T2K品牌',extraTags:['Vlog'],shelf:'1年保修',crowd:'Vlogger、摄影爱好者',delivery:'顺丰次日达',selling:['APS-C画幅，2600万像素','4K视频，防抖优秀','可翻转触摸屏，自拍神器','618套装含镜头+内存卡']},
+    {emoji:'⌨️',name:'罗技 MX Keys S 无线键盘',shop:'罗技官方旗舰店',price:'¥799',live:'¥679',com:'15%',sales:'18,000+',growth:'+55%',tags:['无线键盘','罗技','办公神器'],act:true,brand:'T2K品牌',extraTags:['办公神器'],shelf:'2年',crowd:'程序员、白领高效办公',delivery:'快递包邮 48h内',selling:['智能背光自动调节','Multi-Device三设备切换','舒适按键，长时间打字不累','618立减120元']},
+    {emoji:'🖥️',name:'LG 27英寸 4K IPS 显示器 144Hz',shop:'LG官方旗舰店',price:'¥2299',live:'¥1999',com:'12%',sales:'9,600+',growth:'+78%',tags:['4K显示器','144Hz','LG'],act:true,brand:'T2K品牌',extraTags:['4K显示器'],shelf:'3年',crowd:'游戏玩家、设计师',delivery:'物流包邮',selling:['4K+144Hz，细腻流畅兼得','IPS广色域，99% sRGB','DCI-P3 95%色准','618到手仅1999元']},
+  ],
+  promo_1111: [
+    {emoji:'📱',name:'Redmi Note 14 Pro+ 5G 小米旗舰店',shop:'小米旗舰店',price:'¥1599',live:'¥1499',com:'8%',sales:'25,000+',growth:'+120%',tags:['双十一','5G手机','性价比'],act:true,shelf:'1年保修',crowd:'年轻人换机、学生党',delivery:'顺丰包邮 次日达',selling:['骁龙8s Gen3旗舰处理器','2K分辨率，1.5K屏幕护眼','5000mAh大电池+90W快充','双十一大促，价格创新低']},
+    {emoji:'🎧',name:'索尼 WH-1000XM5 主动降噪头戴耳机',shop:'Sony官方旗舰店',price:'¥1999',live:'¥1799',com:'12%',sales:'8,500+',growth:'+88%',tags:['降噪耳机','双十一'],act:true,shelf:'1年保修',crowd:'商务人士、音乐爱好者',delivery:'顺丰快递 次日达',selling:['30小时超长续航','行业顶级主动降噪','折叠便携，轻薄设计','双十一降价200元']},
+    {emoji:'💻',name:'Apple MacBook Air M3 13寸',shop:'苹果旗舰店',price:'¥8499',live:'¥7999',com:'5%',sales:'3,200+',growth:'+35%',tags:['MacBook','M3芯片','双十一'],act:true,shelf:'1年保修',crowd:'设计师、学生、白领',delivery:'顺丰快递 次日达',selling:['M3芯片，性能提升35%','续航最高18小时','无风扇，静音设计','双十一优惠500元']},
+    {emoji:'📷',name:'DJI Mini 4 Pro 无人机 带屏遥控版',shop:'大疆旗舰店',price:'¥4999',live:'¥4499',com:'10%',sales:'1,800+',growth:'+68%',tags:['无人机','双十一','DJI'],act:true,shelf:'1年保修',crowd:'摄影爱好者、旅行达人',delivery:'顺丰快递 次日达',selling:['4K超清航拍，34分钟续航','全方位避障系统','带屏遥控，实时图传','双十一套装优惠']},
+    {emoji:'⌨️',name:'罗技 MX Keys 无线键盘 Mac/Win双系统',shop:'罗技旗舰店',price:'¥699',live:'¥599',com:'18%',sales:'12,000+',growth:'+45%',tags:['机械键盘','双十一','高效办公'],act:true,shelf:'2年保修',crowd:'程序员、白领办公',delivery:'快递包邮 48h内',selling:['智能背光，随环境自动调节','Multi-Device多设备切换','圆形按键设计，舒适打字','双十一立减100元']},
+    {emoji:'🖥️',name:'飞利浦 27英寸4K显示器 90Hz HDR',shop:'飞利浦旗舰店',price:'¥1699',live:'¥1499',com:'15%',sales:'5,600+',growth:'+52%',tags:['4K显示器','双十一','高刷新率'],act:true,shelf:'3年保修',crowd:'游戏玩家、设计师、居家办公',delivery:'物流包邮',selling:['4K 3840×2160分辨率','HDR400认证，色彩还原真实','90Hz刷新率，流畅不拖影','双十一到手价1499']},
+  ],
+  season_autumn: [
+    {emoji:'🫙',name:'同仁堂 阿胶固元膏 500g 礼盒装',shop:'同仁堂官方旗舰店',price:'¥368',live:'¥328',com:'25%',sales:'6,800+',growth:'+92%',tags:['阿胶固元膏','秋冬滋补','女性养生'],act:false,shelf:'12个月',crowd:'女性养生、送礼人群',delivery:'顺丰包邮',selling:['阿胶固元膏，秋冬进补首选','配方：阿胶+红枣+枸杞+桂圆','即食方便，每日一勺','同仁堂350年老字号']},
+    {emoji:'🌿',name:'燕之屋 干燕窝 3A级 50g 官方旗舰',shop:'燕之屋官方旗舰店',price:'¥588',live:'¥528',com:'20%',sales:'3,100+',growth:'+78%',tags:['干燕窝','3A级','高端滋补'],act:false,shelf:'24个月',crowd:'高端滋补、商务送礼',delivery:'顺丰包邮',selling:['马来西亚3A级燕窝，品质有保障','含唾液酸，胶原蛋白丰富','附溯源码，扫码可查燕屋信息','精美礼盒，适合高端送礼']},
+    {emoji:'🍄',name:'云南野生松茸 冷冻新鲜 500g 礼盒',shop:'云南山珍旗舰店',price:'¥298',live:'¥268',com:'30%',sales:'4,500+',growth:'+115%',tags:['松茸','云南野生','应季'],act:false,shelf:'12个月（冷冻）',crowd:'养生爱好者、送礼',delivery:'顺丰冷链 次日达',selling:['云南香格里拉野生松茸，当季采摘','冷链保鲜，最大程度保留营养','500g礼盒装，精致包装','煲汤/炒食/火锅多种吃法']},
+    {emoji:'🐚',name:'花胶 高质量鱼胶 100g 秋冬滋补礼盒',shop:'天然本草旗舰店',price:'¥458',live:'¥398',com:'28%',sales:'2,800+',growth:'+68%',tags:['花胶','鱼胶','秋冬进补'],act:false,shelf:'36个月',crowd:'女性养生、中老年人群',delivery:'顺丰包邮',selling:['深海大鱼胶，胶质丰富饱满','滋阴养颜，补充胶原蛋白','附有煲汤食谱，简单易做','礼盒装，适合秋冬进补送礼']},
+    {emoji:'🫒',name:'羊肚菌 干品 50g 顶级菌菇礼盒装',shop:'山珍菌菇旗舰店',price:'¥188',live:'¥168',com:'32%',sales:'5,600+',growth:'+82%',tags:['羊肚菌','菌菇','秋冬进补'],act:false,shelf:'12个月',crowd:'养生家庭、煲汤人群',delivery:'快递包邮 48h内',selling:['云南优质羊肚菌，个大均匀','富含多糖、氨基酸等营养成分','干品易储存，随时煲汤方便','礼盒装，适合秋冬送礼']},
+    {emoji:'🍯',name:'雪蜜蜂蜜 新疆黑蜂蜜 500g 礼盒',shop:'新疆蜂蜜旗舰店',price:'¥128',live:'¥108',com:'25%',sales:'9,200+',growth:'+55%',tags:['黑蜂蜜','新疆','滋补'],act:false,shelf:'24个月',crowd:'全家养生、秋冬进补',delivery:'快递包邮 48h内',selling:['新疆黑蜂蜜，稀有珍贵品种','结晶蜂蜜，说明活性成分高','无添加纯天然，可溯源','礼盒包装，秋冬养生好选择']},
+  ],
+  festival_newyear: [
+    {emoji:'🥜',name:'三只松鼠 年货礼盒 坚果大礼包 2.5kg',shop:'三只松鼠官方旗舰店',price:'¥188',live:'¥168',com:'22%',sales:'45,000+',growth:'+156%',tags:['年货礼盒','坚果','全家囤货'],act:true,shelf:'12个月',crowd:'全家年货、拜年送礼',delivery:'快递包邮 48h内',selling:['10款精选坚果零食组合，2.5kg','独立小包装，卫生分装','精美年货礼盒，拎着就能走','买2件再减30元']},
+    {emoji:'🍷',name:'茅台 迎宾酒 53度酱香型 500ml×2瓶礼盒',shop:'茅台官方旗舰店',price:'¥398',live:'¥368',com:'10%',sales:'8,200+',growth:'+68%',tags:['茅台','酱香型','过年送礼'],act:true,shelf:'无限期（酒年份越老越香）',crowd:'送长辈、商务礼品',delivery:'顺丰包邮 次日达',selling:['茅台集团出品，品质保证','53度酱香型，口感醇厚','经典礼盒装，两瓶装实惠','春节送礼首选，面子十足']},
+    {emoji:'🐟',name:'獐子岛 海鲜礼盒 螺贝贝刺参 年货礼盒',shop:'獐子岛旗舰店',price:'¥298',live:'¥258',com:'18%',sales:'6,800+',growth:'+95%',tags:['海鲜礼盒','年货','高档'],act:true,shelf:'冷冻12个月',crowd:'北方年货、送礼拜年',delivery:'顺丰冷链 次日达',selling:['獐子岛深海海鲜，品质保证','含大连刺参/扇贝柱/干贝等','冷链配送，保鲜到家','高档年货礼盒，印象深刻']},
+    {emoji:'🧧',name:'故宫文创 春联福字套装 高端年货礼盒',shop:'故宫文创旗舰店',price:'¥98',live:'¥88',com:'28%',sales:'22,000+',growth:'+188%',tags:['故宫文创','春联','年味浓'],act:true,shelf:'长期',crowd:'文艺家庭、年轻一代',delivery:'快递包邮 48h内',selling:['故宫IP授权，正版文创','含春联对联+福字+窗花组合套装','国风设计，年味十足','年轻人也爱的国潮年货']},
+    {emoji:'🍵',name:'武夷山大红袍 礼盒装 250g 特级岩茶',shop:'武夷山旗舰店',price:'¥268',live:'¥238',com:'25%',sales:'5,500+',growth:'+72%',tags:['大红袍','茶叶礼盒','高端'],act:false,shelf:'36个月',crowd:'送长辈、商务年礼',delivery:'顺丰包邮 48h内',selling:['正宗武夷山大红袍，地理标志','岩骨花香，醇厚持久回甘','精美礼盒配茶具，一套齐全','送长辈上档次的茶叶年礼']},
+    {emoji:'🌸',name:'老凤祥 黄金手链 3D硬金 足金 礼盒装',shop:'老凤祥官方旗舰店',price:'¥1680',live:'¥1580',com:'8%',sales:'3,200+',growth:'+42%',tags:['黄金首饰','年货','女性礼品'],act:false,shelf:'永久',crowd:'送妻子/女儿/长辈',delivery:'顺丰保价 次日达',selling:['老凤祥品牌，国内金店龙头','3D工艺，立体造型更有质感','足金999，保值稳定','精美礼盒包装，附鉴定证书']},
+  ],
+  season_spring: [
+    {emoji:'☀️',name:'安热沙 小金瓶防晒乳 SPF50+ 60ml',shop:'安热沙官方旗舰店',price:'¥149',live:'¥129',com:'22%',sales:'22,000+',growth:'+95%',tags:['防晒','日系','清爽不粘'],act:false,shelf:'3年',crowd:'学生、上班族、户外',delivery:'快递包邮 48h内',selling:['SPF50+ PA++++全面防护','超轻质地，清爽不闷痘','4小时长效防晒，户外适用','春日必备，防晒首选']},
+    {emoji:'🌸',name:'ZARA 法式碎花连衣裙 春夏新款',shop:'ZARA旗舰店',price:'¥299',live:'¥259',com:'20%',sales:'15,000+',growth:'+112%',tags:['法式','连衣裙','春夏新款'],act:false,shelf:'当季款',crowd:'20-35岁女性',delivery:'快递包邮 3天',selling:['法式碎花设计，浪漫优雅','收腰版型，显瘦不挑身材','雪纺轻盈，透气舒适','百搭单品，春日必入']},
+    {emoji:'🏕️',name:'探路者 户外防晒外套 轻量透气 春款',shop:'探路者旗舰店',price:'¥199',live:'¥179',com:'18%',sales:'8,600+',growth:'+78%',tags:['户外','防晒外套','春季踏青'],act:false,shelf:'2年',crowd:'户外爱好者、踏青旅行',delivery:'快递包邮 48h内',selling:['UPF50+专业防晒','轻量可压缩，卷起装口袋','速干面料，汗后快速干燥','春日踏青、徒步必备']},
+    {emoji:'🍃',name:'元气森林 气泡水 春日限定礼盒 24瓶',shop:'元气森林旗舰店',price:'¥89',live:'¥79',com:'15%',sales:'35,000+',growth:'+145%',tags:['气泡水','春日限定','0糖'],act:false,shelf:'12个月',crowd:'年轻人、健康饮食',delivery:'快递包邮 48h内',selling:['0糖0脂0卡，健康享受','春日限定口味，限时供应','24瓶整箱，囤货划算','果味丰富，选择多样']},
+    {emoji:'👟',name:'李宁 羽量II 跑步鞋 轻量回弹 男女',shop:'李宁旗舰店',price:'¥349',live:'¥299',com:'20%',sales:'18,000+',growth:'+88%',tags:['跑鞋','轻量','国货'],act:false,shelf:'2年',crowd:'跑步爱好者、运动人群',delivery:'快递包邮 48h内',selling:['超轻量设计，全掌䨻科技','弓弦结构，强劲回弹','男女同款，多色可选','国货之光，性价比超高']},
+    {emoji:'🌱',name:'奥利奥 春日限定 粉色礼盒装 12包',shop:'奥利奥旗舰店',price:'¥68',live:'¥58',com:'18%',sales:'28,000+',growth:'+168%',tags:['限定礼盒','春日','高颜值'],act:false,shelf:'12个月',crowd:'年轻人、分享送礼',delivery:'快递包邮 48h内',selling:['春日限定粉色包装，高颜值','草莓/樱花限定口味','12包礼盒，适合分享','社交平台热门爆款']},
+  ],
+  daily: [
+    {emoji:'💧',name:'PMPM 玻尿酸原液精华液 30ml',shop:'PMPM官方旗舰店',price:'¥69',live:'¥59',com:'32%',sales:'18,400+',growth:'+88%',tags:['玻尿酸','补水','学生党'],act:false,shelf:'3年',crowd:'干皮/混干皮、学生党',delivery:'快递包邮',selling:['玻尿酸原液，深层补水','医研级配方，敏感肌可用','30秒渗透，持续保湿12h','平价成分党首选']},
+    {emoji:'🏡',name:'玻璃密封罐 厨房收纳 6件套',shop:'拜格旗舰店',price:'¥45',live:'¥38',com:'30%',sales:'28,000+',growth:'+95%',tags:['收纳','密封保鲜','高颜值'],act:false,shelf:'长期',crowd:'家庭厨房收纳',delivery:'快递包邮',selling:['高硼硅玻璃，安全无异味','密封防潮，保鲜时间长','高颜值设计，摆在台面好看','6件套组合，杂粮杂豆分类存']},
+    {emoji:'💊',name:'汤臣倍健 复合维生素 男性/女性款 60粒',shop:'汤臣倍健旗舰店',price:'¥79',live:'¥68',com:'25%',sales:'42,000+',growth:'+73%',tags:['复合维生素','日常补充','男女款'],act:false,shelf:'3年',crowd:'上班族、亚健康人群',delivery:'快递包邮',selling:['12种维生素+9种矿物质','男/女分款，针对性配方','每日1片，简单便捷','GMP认证生产，品质保障']},
+    {emoji:'🧴',name:'海飞丝 去屑洗发水 400ml+条件乳',shop:'海飞丝旗舰店',price:'¥49',live:'¥42',com:'18%',sales:'55,000+',growth:'+45%',tags:['去屑','高复购','日化'],act:false,shelf:'3年',crowd:'日常洗护、高频复购',delivery:'快递包邮',selling:['锌元素配方，高效去屑止痒','400ml大容量，用量足','洗发水+护发素套装，全面护理','日化高复购，适合囤货带货']},
+    {emoji:'☕',name:'挂耳咖啡 精品手冲 10包装',shop:'隅田川旗舰店',price:'¥58',live:'¥49',com:'18%',sales:'22,000+',growth:'+112%',tags:['挂耳咖啡','精品单品','高复购'],act:false,shelf:'12个月',crowd:'上班族、咖啡爱好者',delivery:'快递包邮',selling:['SOE单产区精品豆','氮气锁鲜，最佳风味保留','免器具手冲，3分钟搞定','高复购，适合长期粉丝引流']},
+    {emoji:'🪴',name:'北欧风陶瓷花盆 多肉专用 三件套',shop:'绿植家居旗舰店',price:'¥39',live:'¥32',com:'30%',sales:'32,000+',growth:'+118%',tags:['花盆','北欧风','高颜值'],act:false,shelf:'长期',crowd:'家居装饰爱好者',delivery:'快递包邮',selling:['北欧简约陶瓷，百搭风格','自带托盘，不弄脏桌面','小/中/大三件套，多肉最爱','高颜值摆拍必备']},
+  ],
+};
+
+// 其他时期用 daily 的商品，可按需扩展
+['promo_1212','season_summer','festival_valentine','festival_mothers','newitem'].forEach(k=>{
+  if(!PRODUCT_DB[k]) PRODUCT_DB[k]=PRODUCT_DB.daily.map(p=>({...p}));
+});
+
+// ===== 核心：按查询内容解析，返回正确商品库 key + 元信息 =====
+function parseQuery(query) {
+  const q = query;
+  // 1. 时期解析（以查询内容中的时期关键词为准，优先级高于左侧导航）
+  let periodKey = currentPeriod;
+  let periodName = PERIODS[currentPeriod].name;
+  if (/618|六一八/.test(q)) { periodKey='promo_618'; periodName='618 大促'; }
+  else if (/双十一|1111|双11/.test(q)) { periodKey='promo_1111'; periodName='双十一'; }
+  else if (/双十二|1212|双12/.test(q)) { periodKey='promo_1212'; periodName='双十二'; }
+  else if (/年货|春节|过年/.test(q)) { periodKey='festival_newyear'; periodName='年货节'; }
+  else if (/情人节/.test(q)) { periodKey='festival_valentine'; periodName='情人节'; }
+  else if (/母亲节/.test(q)) { periodKey='festival_mothers'; periodName='母亲节'; }
+  else if (/秋冬|滋补|燕窝|阿胶|花胶|人参|西洋参/.test(q)) { periodKey='season_autumn'; periodName='秋冬滋补'; }
+  else if (/春季|春天|踏青|防晒/.test(q)) { periodKey='season_spring'; periodName='春季货盘'; }
+  else if (/夏季|夏天|清凉|冰丝/.test(q)) { periodKey='season_summer'; periodName='夏季货盘'; }
+  else if (/新品/.test(q)) { periodKey='newitem'; periodName='新品追踪'; }
+
+  // 2. 品类解析（以查询内容的品类关键词为准，覆盖侧边栏时期）
+  // 如果查询包含明确品类，切换到该品类对应的最佳商品库
+  let dbKey = periodKey; // 默认用时期库
+  let catStr = '综合品类';
+  let catKey = null;
+  if (/滋补|燕窝|阿胶|花胶|人参|西洋参|虫草|松茸|鱼胶/.test(q)) {
+    catStr='滋补养生'; catKey='season_autumn';
+  } else if (/礼盒|礼品|送礼|年礼|伴手礼/.test(q)) {
+    catStr='礼盒礼品';
+    // 礼盒+大促 → 用对应大促库；礼盒+年货 → 年货节库；否则秋冬滋补库（礼盒最多）
+    catKey = periodKey;
+  } else if (/美妆|护肤|彩妆|口红|精华|面膜|防晒|粉底/.test(q)) {
+    catStr='美妆护肤'; catKey='season_spring';
+  } else if (/食品|零食|饮料|茶|咖啡|坚果/.test(q)) {
+    catStr='食品饮料'; catKey='festival_newyear';
+  } else if (/服装|穿搭|裙子|外套|男装|女装/.test(q)) {
+    catStr='服装服饰'; catKey='daily';
+  } else if (/家居|收纳|清洁|厨房|家电/.test(q)) {
+    catStr='家居生活'; catKey='daily';
+  } else if (/3C|数码|手机|电脑|耳机|平板|电子设备|电子产品|电器|家电|智能硬件|摄影|相机|无人机/.test(q)) {
+    catStr='3C数码/电子设备'; catKey='cat_electronics';
+  } else if (/运动|健身|户外|跑步|瑜伽|冲锋衣|徒步/.test(q)) {
+    catStr='运动户外'; catKey='daily';
+  } else if (/母婴|宝宝|婴儿|儿童|奶粉|纸尿裤|玩具/.test(q)) {
+    catStr='母婴童品'; catKey='daily';
+  } else if (/个护|洗护|洗发|沐浴|牙膏|日化/.test(q)) {
+    catStr='个人护理'; catKey='daily';
+  }
+
+  // 3. 最终 dbKey：品类有明确对应库时，用品类库；否则用时期库
+  if (catKey) dbKey = catKey;
+
+  // 4. 价格带解析
+  let priceRange = '不限';
+  let priceMin = 0, priceMax = 99999;
+  const priceM = q.match(/(\d+)[\s~\-～至到到]{1,3}(\d+)/);
+  if (priceM) {
+    priceMin = parseInt(priceM[1]); priceMax = parseInt(priceM[2]);
+    priceRange = `${priceM[1]}-${priceM[2]}元`;
+  } else if (/百元以内|100以内|百以内/.test(q)) {
+    priceMin=0; priceMax=100; priceRange='100元以内';
+  } else if (/千元以上|1000以上/.test(q)) {
+    priceMin=1000; priceMax=99999; priceRange='1000元以上';
+  }
+
+  // 5. 排序偏好
+  let sortLabel = '综合得分';
+  if (/增速|增长|黑马/.test(q)) sortLabel = '增速优先';
+  else if (/销量|销量最高/.test(q)) sortLabel = '销量优先';
+  else if (/佣金|高佣/.test(q)) sortLabel = '佣金优先';
+  else if (/历史爆发|爆品/.test(q)) sortLabel = '历史爆发优先';
+
+  return { periodKey, periodName, dbKey, catStr, priceRange, priceMin, priceMax, sortLabel };
+}
+
+// 根据解析结果获取并过滤商品
+function getMatchedProds(parsed) {
+  const all = PRODUCT_DB[parsed.dbKey] || PRODUCT_DB.daily;
+  // 价格过滤：提取商品价格数字进行过滤
+  let filtered = all.filter(p => {
+    if (parsed.priceMin === 0 && parsed.priceMax === 99999) return true;
+    const num = parseFloat((p.live||p.price||'').replace(/[^\d.]/g,''));
+    if (!num) return true;
+    return num >= parsed.priceMin && num <= parsed.priceMax;
+  });
+  if (filtered.length < 3) filtered = all; // 价格过滤后太少则不过滤
+  // 排序
+  if (parsed.sortLabel === '增速优先') {
+    filtered = [...filtered].sort((a,b)=>parseFloat(b.growth)-parseFloat(a.growth));
+  } else if (parsed.sortLabel === '销量优先') {
+    filtered = [...filtered].sort((a,b)=>parseFloat(b.sales.replace(/[^\d]/g,''))-parseFloat(a.sales.replace(/[^\d]/g,'')));
+  } else if (parsed.sortLabel === '佣金优先') {
+    filtered = [...filtered].sort((a,b)=>parseFloat(b.com)-parseFloat(a.com));
+  }
+  return filtered.slice(0,6);
+}
+
+// ===== 手卡数据 =====
+function buildHCData(p) {
+  return { shop:p.shop, product:p.name.split(' ').slice(0,4).join(' '), spec:p.name, price:p.price+' 日常价', live:p.live, com:p.com, shelf:p.shelf||'12个月', selling:p.selling||['核心卖点1','核心卖点2','核心卖点3'], crowd:p.crowd||'通用人群', delivery:p.delivery||'快递包邮 48h内', warn:'请查看商品详情页禁忌说明' };
+}
+
+// ===== 历史对话状态（必须前置）=====
+let chatSessions = [];
+let currentSessionId = null;
+let currentPeriod = 'promo_618';
+
+function saveCurrentSession() {
+  const msgs = document.getElementById('messages');
+  // 有实际消息（包含用户消息）才保存
+  if (!msgs.querySelector('.bubble-user')) return;
+  const p = PERIODS[currentPeriod];
+  const firstUser = msgs.querySelector('.bubble-user');
+  const title = firstUser ? firstUser.textContent.slice(0,18)+(firstUser.textContent.length>18?'…':'') : p.name+'盘货';
+  const existing = chatSessions.find(s=>s.id===currentSessionId);
+  if (existing) {
+    existing.html = msgs.innerHTML;
+    existing.title = title;
+  } else {
+    const id = 'sess_'+Date.now();
+    currentSessionId = id;
+    chatSessions.unshift({id, title, period:currentPeriod, icon:p.icon, html:msgs.innerHTML});
+  }
+  renderHistory();
+}
+
+function renderHistory() {
+  const section = document.getElementById('historySection');
+  const list = document.getElementById('historyList');
+  if (!chatSessions.length) { section.style.display='none'; return; }
+  section.style.display='block';
+  list.innerHTML = chatSessions.map(s=>`
+    <div class="history-item${s.id===currentSessionId?' active':''}" onclick="loadSession('${s.id}')" data-id="${s.id}">
+      <span class="hi-icon">${s.icon}</span>
+      <span class="hi-text">${escHtml(s.title)}</span>
+      <span class="hi-del" onclick="deleteSession(event,'${s.id}')">\u2715</span>
+    </div>
+  `).join('');
+}
+
+function loadSession(id) {
+  saveCurrentSession();
+  const s = chatSessions.find(x=>x.id===id); if(!s) return;
+  currentSessionId = id;
+  currentPeriod = s.period;
+  updatePeriodPill(s.period);
+  const msgs = document.getElementById('messages');
+  msgs.innerHTML = s.html;
+  renderQuickTags(s.period);
+  document.getElementById('headerPeriodName').textContent = '智能盘货 · ' + PERIODS[s.period].name;
+  renderHistory();
+  scrollBottom();
+}
+
+function deleteSession(e, id) {
+  e.stopPropagation();
+  chatSessions = chatSessions.filter(s=>s.id!==id);
+  if (currentSessionId===id) currentSessionId=null;
+  renderHistory();
+}
+
+function newChat() {
+  saveCurrentSession();
+  currentSessionId = null;
+  // 清空对话区，显示当前时期的空状态
+  const msgs = document.getElementById('messages');
+  const p = PERIODS[currentPeriod];
+  msgs.innerHTML = `
+    <div class="empty-state" id="emptyState">
+      <div class="empty-icon" id="emptyIcon">${p.icon}</div>
+      <div class="empty-title" id="emptyTitle">${p.name} 盘货</div>
+      <div class="empty-sub" id="emptySub">${p.sub}</div>
+      <div class="empty-period-label" id="emptyPeriodLabel">${p.periodLabel}</div>
+      <div class="suggest-grid" id="suggestGrid"></div>
+    </div>
+  `;
+  renderSuggest(currentPeriod);
+  renderQuickTags(currentPeriod);
+  updateInputPosition();
+  document.getElementById('inp').focus();
+}
+
+// ===== 时期切换 =====
+function switchPeriod(periodKey) {
+  saveCurrentSession();
+  currentSessionId = null;
+  currentPeriod = periodKey;
+  updatePeriodPill(periodKey);
+  const msgs = document.getElementById('messages');
+  const p = PERIODS[periodKey];
+  msgs.innerHTML=`
+    <div class="empty-state" id="emptyState">
+      <div class="empty-icon" id="emptyIcon">${p.icon}</div>
+      <div class="empty-title" id="emptyTitle">${p.name} 盘货</div>
+      <div class="empty-sub" id="emptySub">${p.sub}</div>
+      <div class="empty-period-label" id="emptyPeriodLabel">${p.periodLabel}</div>
+      <div class="suggest-grid" id="suggestGrid"></div>
+    </div>
+  `;
+  renderSuggest(periodKey);
+  renderQuickTags(periodKey);
+  document.getElementById('headerPeriodName').textContent = '智能盘货 · ' + p.name;
+}
+
+// ===== 时期 pill 切换器 =====
+function togglePeriodPicker(e) {
+  e.stopPropagation();
+  if(document.getElementById('skillPicker')) document.getElementById('skillPicker').classList.remove('open');
+  if(document.getElementById('modelPicker')) document.getElementById('modelPicker').classList.remove('open');
+  document.getElementById('periodPicker').classList.toggle('open');
+}
+function toggleSkillPicker(e) {
+  e.stopPropagation();
+  document.getElementById('periodPicker').classList.remove('open');
+  if(document.getElementById('modelPicker')) document.getElementById('modelPicker').classList.remove('open');
+  document.getElementById('skillPicker').classList.toggle('open');
+}
+// Skill Key → 对应时期key、pill显示名、/调用指令
+const SKILL_META = {
+  pan618:     { period:'promo_618',    cmd:'/618大促货盘',   placeholder:'帮我盘618大促100-500元滋补礼盒商品，关注历史爆发+已报名' },
+  panNew:     { period:'daily',        cmd:'/新品货盘',      placeholder:'最近1个月站外爆发的美妆新品，蝉妈妈/飞瓜趋势' },
+  panDuanwu:  { period:'festival_mothers', cmd:'/端午节货盘', placeholder:'端午节礼品类50-200元，关注复购率' },
+  panSeason:  { period:'season_summer', cmd:'/季节性货盘',   placeholder:'夏季防晒/清凉类，已报名活动优先' },
+  diagSingle: { period:'daily',        cmd:'/单品诊断',      placeholder:'给我分析商品ID xxxxx 的竞争力和CPV预测' },
+};
+function selectSkill(skillKey, e) {
+  e.stopPropagation();
+  document.getElementById('skillPicker').classList.remove('open');
+  document.querySelectorAll('.sp-item').forEach(el=>el.classList.remove('active'));
+  e.currentTarget.classList.add('active');
+  const meta = SKILL_META[skillKey] || {};
+  // 更新输入框：插入 /skill指令 前缀
+  const inp = document.getElementById('inp');
+  const cmd = meta.cmd || '';
+  inp.value = cmd ? cmd + ' ' : '';
+  inp.placeholder = meta.placeholder || '请输入盘货诉求';
+  // 同步切换时期 pill（但不清空会话，仅更新显示）
+  if (meta.period && meta.period !== currentPeriod) {
+    currentPeriod = meta.period;
+    updatePeriodPill(meta.period);
+  }
+  inp.focus();
+  // 光标移到末尾
+  inp.selectionStart = inp.selectionEnd = inp.value.length;
+}
+function toggleModelPicker(e) {
+  e.stopPropagation();
+  document.getElementById('periodPicker').classList.remove('open');
+  if(document.getElementById('skillPicker')) document.getElementById('skillPicker').classList.remove('open');
+  document.getElementById('modelPicker').classList.toggle('open');
+}
+function selectModel(name, el) {
+  document.querySelectorAll('.mp-item').forEach(i=>i.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('modelName').textContent = name;
+  document.getElementById('modelPicker').classList.remove('open');
+}
+function selectPeriod(periodKey) {
+  document.getElementById('periodPicker').classList.remove('open');
+  document.querySelectorAll('.pp-item').forEach(i=>i.classList.remove('active'));
+  const target = document.querySelector(`.pp-item[data-period="${periodKey}"]`);
+  if(target) target.classList.add('active');
+  switchPeriod(periodKey);
+}
+
+function updatePeriodPill(periodKey) {
+  const p = PERIODS[periodKey];
+  document.getElementById('ptIcon').textContent = p.icon;
+  document.getElementById('ptLabel').textContent = p.name;
+  document.querySelectorAll('.pp-item').forEach(i=>i.classList.remove('active'));
+  const t = document.querySelector(`.pp-item[data-period="${periodKey}"]`);
+  if(t) t.classList.add('active');
+}
+
+// 点击外部关闭下拉
+document.addEventListener('click', ()=>{
+  document.getElementById('periodPicker').classList.remove('open');
+  if(document.getElementById('skillPicker')) document.getElementById('skillPicker').classList.remove('open');
+  if(document.getElementById('modelPicker')) document.getElementById('modelPicker').classList.remove('open');
+});
+
+// ===== 品牌/标签筛选 =====
+let brandFilterVal = '';
+function toggleBrandFilter() {
+  const panel = document.getElementById('brandFilterPanel');
+  panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+}
+function filterByBrand(brand) {
+  brandFilterVal = brand;
+  // 重新渲染当前可见的 reply 列表
+  document.querySelectorAll('[id$="_list"]').forEach(el => {
+    const rid = el.dataset.replyId;
+    if (!rid) return;
+    const allProds = replyProdsMap[rid] || (PRODUCT_DB[currentPeriod]||PRODUCT_DB.daily).slice(0,6);
+    const filtered = brand ? allProds.filter(p => p.brand === brand) : allProds;
+    const view = el.innerHTML.includes('prod-table') ? 'table' : 'card';
+    el.innerHTML = view === 'card' ? renderCardList(filtered, rid) : renderTableList(filtered, rid);
+  });
+  // 高亮选中的品牌
+  document.querySelectorAll('#brandFilterPanel span[onclick^="filterByBrand"]').forEach(s => {
+    const m = s.onclick.toString().match(/filterByBrand\('([^']*)'\)/);
+    if (m && m[1] === brand) s.style.fontWeight = '700';
+    else s.style.fontWeight = '400';
+  });
+}
+
+// ===== 数据底表自定义 =====
+let customTables = [];
+
+function addCustomTable() {
+  const nameEl = document.getElementById('dpTableName');
+  const descEl = document.getElementById('dpTableDesc');
+  const name = nameEl.value.trim();
+  if (!name) { nameEl.focus(); return; }
+  customTables.push({name, desc: descEl.value.trim()});
+  nameEl.value=''; descEl.value='';
+  renderCustomTables();
+}
+
+function removeCustomTable(idx) {
+  customTables.splice(idx, 1);
+  renderCustomTables();
+}
+
+function renderCustomTables() {
+  const el = document.getElementById('customTableList');
+  if (!customTables.length) {
+    el.innerHTML = '<div style="font-size:11px;color:rgba(255,255,255,0.2);padding:6px 4px;">暂无自定义数据源</div>';
+    return;
+  }
+  el.innerHTML = customTables.map((t,i)=>`
+    <div class="dp-custom-item">
+      <div>
+        <div class="dp-custom-name">${escHtml(t.name)}</div>
+        ${t.desc?`<div class="dp-custom-desc">${escHtml(t.desc)}</div>`:''}
+      </div>
+      <span class="dp-custom-del" onclick="removeCustomTable(${i})">✕</span>
+    </div>
+  `).join('');
+}
+
+function renderSuggest(periodKey) {
+  const p = PERIODS[periodKey];
+  document.getElementById('emptyIcon').textContent = p.icon;
+  document.getElementById('emptyTitle').textContent = p.name + ' 盘货';
+  document.getElementById('emptySub').textContent = p.sub;
+  document.getElementById('emptyPeriodLabel').textContent = p.periodLabel;
+  document.getElementById('headerPeriodName').textContent = '智能盘货 · ' + p.name;
+  const grid = document.getElementById('suggestGrid');
+  grid.innerHTML = p.suggests.map(s=>`
+    <div class="suggest-card" onclick="quickSend('${s.title} — ${s.desc}')">
+      <div class="sc-icon">${s.icon}</div>
+      <div class="sc-title">${s.title}</div>
+      <div class="sc-desc">${s.desc}</div>
+    </div>`).join('');
+}
+
+function renderQuickTags(periodKey) {
+  const p = PERIODS[periodKey];
+  document.getElementById('quickTags').innerHTML = p.qtags.map(t=>`<span class="qtag" onclick="appendTag('${t.replace(/'/g,"\\'")}')"> ${t}</span>`).join('');
+}
+
+// ===== 输入 =====
+const inp = document.getElementById('inp');
+inp.addEventListener('input',()=>{inp.style.height='auto';inp.style.height=Math.min(inp.scrollHeight,130)+'px';});
+inp.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMsg();}});
+
+function appendTag(t) {
+  const v=inp.value.trim();
+  inp.value=v?v+'，'+t:t;
+  inp.focus();inp.style.height='auto';inp.style.height=Math.min(inp.scrollHeight,130)+'px';
+}
+function quickSend(text){inp.value=text;sendMsg();}
+
+// ===== 发送消息 =====
+function sendMsg() {
+  const text=inp.value.trim(); if(!text) return;
+  inp.value=''; inp.style.height='auto';
+  // 隐藏空状态
+  const es=document.getElementById('emptyState');
+  if(es) es.style.display='none';
+  updateInputPosition();
+  appendUserMsg(text);
+  const tid=appendThinking(text);
+  setTimeout(()=>{ removeEl(tid); appendAIReply(text); scrollBottom(); },2400);
+  scrollBottom();
+}
+
+function appendUserMsg(text) {
+  const row=document.createElement('div'); row.className='msg-row user';
+  row.innerHTML=`<div class="msg-sender" style="justify-content:flex-end"><span>你</span><div class="dot dot-user">😊</div></div><div class="bubble-user">${escHtml(text)}</div>`;
+  document.getElementById('messages').appendChild(row);
+}
+
+let tc=0;
+function appendThinking(query) {
+  const id='t'+(++tc);
+  // 提前解析，让思考步骤能显示识别到的内容
+  const parsed = parseQuery(query||'');
+  const steps=[
+    `解析诉求：品类「${parsed.catStr}」·价格带「${parsed.priceRange}」`,
+    `查询商品动销宽表（${parsed.dbKey}）`,
+    '关联招商预报名表 dwd_ks_inv_seller_pre_report_df',
+    '筛选子活动报名记录 dwd_ks_inv_seller_module_report_df',
+    '匹配商品提报审核通过商品（fact_cmpn_acty_entry_df · status=4）',
+    `综合评分排序（${parsed.sortLabel}）`
+  ];
+  const row=document.createElement('div'); row.className='ai-thinking-row'; row.id=id;
+  row.innerHTML=`<div class="dots"><div class="d"></div><div class="d"></div><div class="d"></div></div><div class="tsteps" id="${id}s"><span class="tstep doing">解析中...</span></div>`;
+  document.getElementById('messages').appendChild(row);
+  scrollBottom();
+  let i=0;
+  const el=row.querySelector('#'+id+'s');
+  const iv=setInterval(()=>{
+    i++;
+    const done=steps.slice(0,i).map(s=>`<span class="tstep done">✅ ${s}</span>`).join('');
+    const cur=i<steps.length?`<span class="tstep doing">${steps[i]}...</span>`:'';
+    el.innerHTML=done+cur;
+    if(i>=steps.length) clearInterval(iv);
+  },420);
+  return id;
+}
+
+function removeEl(id){const e=document.getElementById(id);if(e)e.remove();}
+
+// ===== 当前视图 =====
+let currentView='card';
+// 存储每次回复对应的商品列表，key=replyId
+const replyProdsMap = {};
+
+function appendAIReply(query) {
+  const parsed = parseQuery(query);
+  const prods = getMatchedProds(parsed);
+  const p = PERIODS[parsed.periodKey] || PERIODS[currentPeriod];
+  const { priceRange, catStr, sortLabel } = parsed;
+
+  const replyId='reply_'+tc;
+  replyProdsMap[replyId] = prods; // 存储本次结果
+  const row=document.createElement('div'); row.className='msg-row ai';
+  row.innerHTML=`
+    <div class="msg-sender"><div class="dot dot-ai">✨</div><span>智能盘货 · ${p.name}</span></div>
+    <div class="bubble-ai" id="${replyId}">
+      <div class="ai-intro">
+        已识别「<b style="color:#c5bfff">${catStr}</b>」·「<b style="color:#fbbf24">${priceRange}</b>」·「<b style="color:#34d399">${p.name}</b>」·排序依据「<b style="color:#60a5fa">${sortLabel}</b>」，
+        综合商品动销数据、招商报名链路（预报名→子活动报名→商品审核通过）、搜索热度，为你生成以下货盘清单 👇
+        ${/已报名|大促报名|报名/.test(query)?'<div style="font-size:11px;color:rgba(255,255,255,0.35);margin-top:4px;">📌 大促报名状态取自 <code style="color:#a09cf0">fact_cmpn_acty_entry_df</code>，口径：<code style="color:#34d399">entry_status = 4</code>（审核成功），关联 <code style="color:#a09cf0">dim_ks_acty_module_info_df</code> 获取子活动招商对象类型</div>':''}
+      </div>
+      <div class="ai-filter-bar">
+        <span>📦 <b>时期：</b>${p.name}</span>
+        <span>🔍 <b>商品数：</b>${prods.length} 条</span>
+        <span>💰 <b>价格带：</b>${priceRange}</span>
+        <span>🏷️ <b>品类：</b>${catStr}</span>
+        <span>📊 <b>排序：</b>综合得分</span>
+        <span>✅ <b>报名口径：</b>fact_cmpn_acty_entry_df · status=4（审核成功）</span>
+        <span style="cursor:pointer;" onclick="toggleBrandFilter()" title="点击筛选品牌等级">🏆 <b>品牌：</b>T2K / S12 / 老字号</span>
+      </div>
+      <div id="brandFilterPanel" style="display:none;padding:6px 12px;margin:4px 0 8px;background:rgba(30,28,50,0.9);border-radius:8px;border:1px solid rgba(108,99,255,0.2);font-size:11px;color:rgba(255,255,255,0.4);">
+        <span style="margin-right:8px;cursor:pointer;color:#c5bfff;" onclick="filterByBrand('T2K品牌')">T2K品牌</span>
+        <span style="margin-right:8px;cursor:pointer;color:#34d399;" onclick="filterByBrand('S12品牌')">S12品牌</span>
+        <span style="margin-right:8px;cursor:pointer;color:#fbbf24;" onclick="filterByBrand('老字号品牌')">老字号品牌</span>
+        <span style="cursor:pointer;color:rgba(255,255,255,0.2);" onclick="filterByBrand('')">全部</span>
+        <div style="margin-top:4px;font-size:10px;color:rgba(255,255,255,0.18);">来源：dim_eco_slr_brand_top_info · brand_level 字段</div>
+      </div>
+      <div class="ds-chips">
+        <span class="ds-chip" title="商品动销宽表">ks_plateco.ads_ks_intr_itm_nd</span>
+        <span class="ds-chip" title="商品信息主表">ks_plateco_core.dim_eco_itm_info</span>
+        <span class="ds-chip" title="AI商品库-CPV预测">kwaishop_selection_delivery.llm_item_attribute_explode_kv_res</span>
+        <span class="ds-chip" title="招商预报名明细表">✅ dwd_ks_inv_seller_pre_report_df</span>
+        <span class="ds-chip" title="子活动报名明细表">✅ dwd_ks_inv_seller_module_report_df</span>
+        <span class="ds-chip" title="商品提报审核表，status=4审核成功口径">✅ fact_cmpn_acty_entry_df</span>
+      </div>
+      <div class="view-switch">
+        <div class="view-tabs">
+          <button class="view-tab active" onclick="switchView('${replyId}','card',this)">🗂 卡片视图</button>
+          <button class="view-tab" onclick="switchView('${replyId}','table',this)">📋 表格视图</button>
+        </div>
+        <div class="view-actions">
+          <div class="va-btn" onclick="alert('导出功能开发中')">⬇ 导出 Excel</div>
+          <div class="va-btn">📋 复制清单</div>
+        </div>
+      </div>
+      <div id="${replyId}_list" data-reply-id="${replyId}">
+        ${renderCardList(prods,replyId)}
+      </div>
+      <div class="reply-actions">
+        <div class="ra-btn" onclick="document.getElementById('inp').focus()">🔄 换一批推荐</div>
+        <div class="ra-btn" onclick="document.getElementById('inp').value='${query.replace(/'/g,"\\'")}，仅看已报名大促的商品';document.getElementById('inp').focus()">✅ 只看大促报名</div>
+        <div class="ra-btn" onclick="document.getElementById('inp').value='${query.replace(/'/g,"\\'")}，佣金30%以上';document.getElementById('inp').focus()">💰 高佣金筛选</div>
+      </div>
+    </div>`;
+  document.getElementById('messages').appendChild(row);
+}
+
+function renderCardList(prods,replyId) {
+  const imgBgs = ['#2d1b69','#1a2d45','#1a3d2d','#3d2d1a','#3d1a2d','#1a3a3d'];
+  return `<div class="prod-list">`+prods.map((p,i)=>{
+    const bg = imgBgs[i%6];
+    return `
+    <div class="prod-card-wrap" id="pw_${replyId}_${i}">
+    <div class="prod-row" id="pr_${replyId}_${i}">
+      <div class="prod-rank ${i<3?'gold':''}">${i+1}</div>
+      <div class="prod-img" style="background:${bg}" onclick="openImgLightbox(event,'${p.name.replace(/'/g,'\\\'').replace(/"/g,'&quot;')}','${p.shop.replace(/'/g,'\\\'').replace(/"/g,'&quot;')}')" title="点击放大">
+        <span style="font-size:11px;color:rgba(255,255,255,0.38);font-weight:500;letter-spacing:1px;">商品图</span>
+        ${p.act?'<span class="prod-img-badge">✓</span>':''}
+      </div>
+      <div class="prod-main">
+        <div class="prod-name">${p.name}</div>
+        <div class="prod-shop">${p.shop}</div>
+        <div class="prod-labels" style="font-size:10px;color:rgba(255,255,255,0.25);margin-top:3px;">${p.brand||''}${p.brand?', ':''}${(p.extraTags||[]).join(',')}</div>
+        <div class="prod-tags">
+          ${p.tags.map(t=>`<span class="ptag ptag-p">${t}</span>`).join('')}
+          ${p.act?`<span class="ptag ptag-r" title="已完成：预报名→子活动报名→商品提报审核通过(status=4)">大促报名✅</span>`:`<span class="ptag" style="color:rgba(255,255,255,.18);border-color:rgba(255,255,255,.06)" title="招商预报名未通过或未提报商品">未报名</span>`}
+        </div>
+      </div>
+      <div class="prod-metrics">
+        <div class="pm-price">${p.live}</div>
+        <div class="pm-sub">
+          <span class="pm-com">佣金 ${p.com}</span>
+          <span class="pm-sales">${p.sales}</span>
+          <span class="pm-growth">${p.growth}</span>
+        </div>
+      </div>
+      <div class="prod-hc-btn" onclick="toggleInlineHC(${i},'${replyId}')">手卡 ▾</div>
+    </div>
+    <div class="inline-hc" id="ihc_${replyId}_${i}">
+      <div class="ihc-form">
+        <!-- 标题行：店铺名称 -->
+        <div class="ihc-header-row">
+          <span class="ihc-header-shop">🏪 ${p.shop}</span>
+        </div>
+        <!-- 第一行：产品名称 + 价格 + 规格 -->
+        <div class="ihc-trow">
+          <div class="ihc-tlabel" style="background:#c0392b;color:#fdf0d0;min-width:64px;">产品名称</div>
+          <div class="ihc-tcell" style="flex:2;">${p.name.split(' ').slice(0,4).join(' ')}</div>
+          <div class="ihc-tlabel" style="background:#c0392b;color:#fdf0d0;">价格</div>
+          <div class="ihc-tcell ihc-tval red" style="min-width:80px;">${p.live}</div>
+          <div class="ihc-tlabel" style="background:#c0392b;color:#fdf0d0;">日常价</div>
+          <div class="ihc-tcell" style="min-width:72px;">${p.price}</div>
+        </div>
+        <!-- 第二行：佣金 + 规格/保质期 -->
+        <div class="ihc-trow">
+          <div class="ihc-tlabel" style="background:#c0392b;color:#fdf0d0;min-width:64px;">保质期</div>
+          <div class="ihc-tcell" style="flex:2;">${p.shelf||'12个月'}</div>
+          <div class="ihc-tlabel" style="background:#c0392b;color:#fdf0d0;">佣金</div>
+          <div class="ihc-tcell ihc-tval grn" style="min-width:80px;">${p.com}</div>
+          <div class="ihc-tlabel" style="background:#c0392b;color:#fdf0d0;">近30销量</div>
+          <div class="ihc-tcell" style="min-width:72px;">${p.sales}</div>
+        </div>
+        <!-- 核心卖点 -->
+        <div class="ihc-selling">
+          <div class="ihc-selling-ttl">核心卖点</div>
+          ${(p.selling||['核心卖点待补充']).map(s=>`<div class="ihc-selling-li">${s}</div>`).join('')}
+        </div>
+        <!-- 底部信息 -->
+        <div class="ihc-foot">
+          <span>👥 适宜人群：${p.crowd||'通用人群'}</span>
+          <span>🚚 ${p.delivery||'快递包邮 48h内'}</span>
+          <span>📈 同比增速：${p.growth}</span>
+        </div>
+        <div class="ihc-warn">⚠️ 注意事项：请查看商品详情页禁忌说明</div>
+      </div>
+    </div>
+    </div>`;
+  }).join('')+`</div>`;
+}
+
+function renderTableList(prods,replyId) {
+  return `<div style="overflow-x:auto;"><table class="prod-table">
+    <thead><tr>
+      <th>#</th><th>商品名称</th><th>品牌/标签</th><th>直播价</th><th>佣金</th><th>近30天销量</th><th>同比增速</th><th>大促</th><th>操作</th>
+    </tr></thead>
+    <tbody>${prods.map((p,i)=>`
+      <tr>
+        <td>${i+1}</td>
+        <td><div style="font-weight:600;color:#e8eaf0;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${p.emoji} ${p.name}</div><div style="font-size:10px;color:rgba(255,255,255,.28);">${p.shop}</div></td>
+        <td><span style="color:#c5bfff;font-size:11px;font-weight:500;">${p.brand||'—'}</span><div style="font-size:10px;color:rgba(255,255,255,.22);margin-top:2px;">${(p.extraTags||[]).map(t=>'<span style="margin-right:3px;">'+t+'</span>').join('')}</div></td>
+        <td class="t-price">${p.live}</td>
+        <td class="t-com">${p.com}</td>
+        <td class="t-sales">${p.sales}</td>
+        <td class="t-growth">${p.growth}</td>
+        <td>${p.act?'<span class="t-act">✅ 已报名</span>':'<span class="t-no-act">—</span>'}</td>
+        <td><span class="tbl-hc-btn" onclick="openHC(${i},'${replyId}')">手卡</span></td>
+      </tr>`).join('')}
+    </tbody>
+  </table></div>`;
+}
+
+function switchView(replyId, view, btn) {
+  currentView=view;
+  const parent=document.getElementById(replyId);
+  parent.querySelectorAll('.view-tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  // 用存储的本次查询结果，而不是当前时期商品库
+  const prods = replyProdsMap[replyId] || (PRODUCT_DB[currentPeriod]||PRODUCT_DB.daily).slice(0,6);
+  document.getElementById(replyId+'_list').innerHTML = view==='card' ? renderCardList(prods,replyId) : renderTableList(prods,replyId);
+}
+
+// ===== 内嵌手卡切换 =====
+function toggleInlineHC(idx, replyId) {
+  const hcEl = document.getElementById(`ihc_${replyId}_${idx}`);
+  const rowEl = document.getElementById(`pr_${replyId}_${idx}`);
+  if (!hcEl) return;
+  const isOpen = hcEl.classList.contains('open');
+  // 关闭同一 reply 内其他已展开的手卡
+  document.querySelectorAll(`[id^="ihc_${replyId}_"]`).forEach(el=>{
+    el.classList.remove('open');
+  });
+  document.querySelectorAll(`[id^="pr_${replyId}_"]`).forEach(el=>{
+    el.classList.remove('hc-expanded');
+  });
+  if (!isOpen) {
+    hcEl.classList.add('open');
+    rowEl.classList.add('hc-expanded');
+    setTimeout(()=>hcEl.scrollIntoView({behavior:'smooth',block:'nearest'}),80);
+  }
+}
+
+// ===== 旧弹窗手卡（保留给表格视图用）=====
+function openHC(idx, replyId) {
+  // 用存储的对应回复的商品列表，而不是当前时期库
+  const prods = replyProdsMap[replyId] || (PRODUCT_DB[currentPeriod]||PRODUCT_DB.daily).slice(0,6);
+  const p=prods[idx]; if(!p) return;
+  const d=buildHCData(p);
+  document.getElementById('hcContent').innerHTML=`
+    <div class="hcard">
+      <div class="hc-top">
+        <div class="hc-shop">${d.shop}</div>
+        <div class="hc-product">${d.product}</div>
+        <div class="hc-spec">${d.spec}</div>
+      </div>
+      <div class="hc-body">
+        <div class="hc-row"><span class="hc-lbl">日常价格</span><span class="hc-val">${d.price}</span></div>
+        <div class="hc-row"><span class="hc-lbl">直播专享价</span><span class="hc-val red">${d.live}</span></div>
+        <div class="hc-row"><span class="hc-lbl">达人佣金</span><span class="hc-val grn">${d.com}</span></div>
+        <div class="hc-row"><span class="hc-lbl">保质期/质保</span><span class="hc-val">${d.shelf}</span></div>
+        <div class="hc-sell">
+          <div class="hc-sell-ttl">核心卖点</div>
+          ${d.selling.map(s=>`<div class="hc-sell-li">${s}</div>`).join('')}
+        </div>
+      </div>
+      <div class="hc-foot">
+        <div><b style="color:#999">适宜人群：</b>${d.crowd}</div>
+        <div><b style="color:#999">发货：</b>${d.delivery}</div>
+      </div>
+      <div class="hc-warn">⚠️ 注意事项：${d.warn}</div>
+    </div>`;
+  document.getElementById('overlay').classList.add('show');
+}
+function closeHC(){document.getElementById('overlay').classList.remove('show');}
+function closeModal(e){if(e.target===document.getElementById('overlay'))closeHC();}
+
+function openImgLightbox(e, name, shop) {
+  e.stopPropagation();
+  document.getElementById('ilbName').textContent = name;
+  document.getElementById('ilbShop').textContent = shop;
+  document.getElementById('imgLightbox').classList.add('show');
+}
+function closeImgLightbox() {
+  document.getElementById('imgLightbox').classList.remove('show');
+}
+
+function toggleDSPanel(){document.getElementById('dsPanel').classList.toggle('show');}
+function scrollBottom(){
+  setTimeout(()=>{document.getElementById('messages').scrollTop=99999;},60);
+}
+function updateInputPosition(){
+  const msgs = document.getElementById('messages');
+  const wrap = document.getElementById('inputWrap');
+  if(!wrap) return;
+  const hasMsg = !!msgs.querySelector('.bubble-user,.bubble-ai');
+  if(hasMsg){
+    wrap.classList.add('has-msg');
+    msgs.style.paddingBottom = '20px';
+    msgs.style.paddingTop = '28px';
+  } else {
+    wrap.classList.remove('has-msg');
+    msgs.style.paddingBottom = '0';
+    msgs.style.paddingTop = '0';
+  }
+}
+function escHtml(t){return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+// 启动
+updateInputPosition();
+init();
+</script>
+
+
+</body></html>

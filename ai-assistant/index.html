@@ -1,0 +1,1334 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>智相平台 · AI智能助手原型</title>
+
+  <!-- Ant Design Icons CDN -->
+  <link rel="stylesheet" href="https://at.alicdn.com/t/font_2601648_e4r14jic0b.css">
+
+  <style>
+    /* ═══════════════════════════════════════════════
+       CSS 变量 & 全局重置
+    ══════════════════════════════════════════════ */
+    :root {
+      --bg-page:      #f0f2f5;
+      --bg-card:      #ffffff;
+      --nav-bg:       rgba(5, 11, 18, 0.92);
+      --nav-active:   #ff4d4f;
+      --primary:      #1677ff;
+      --primary-light:#e6f4ff;
+      --text-primary: #1f2329;
+      --text-secondary:#8c8c8c;
+      --border:       #e8eaed;
+      --radius-card:  8px;
+      --shadow-card:  0 1px 4px rgba(0,0,0,.08);
+      --ai-gradient:  linear-gradient(135deg,#6e40c9 0%,#3b82f6 50%,#06b6d4 100%);
+      --ai-btn-size:  52px;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: Inter, -apple-system, "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+      font-size: 14px;
+      background: var(--bg-page);
+      color: var(--text-primary);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    a { color: var(--primary); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* ═══════════════════════════════════════════════
+       顶部导航栏
+    ══════════════════════════════════════════════ */
+    .top-nav {
+      position: sticky;
+      top: 0; left: 0; right: 0;
+      z-index: 1000;
+      height: 56px;
+      background: var(--nav-bg);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      padding: 0 24px;
+      gap: 32px;
+      border-bottom: 1px solid rgba(255,255,255,.06);
+    }
+    .nav-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #fff;
+      font-size: 16px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .nav-logo .logo-icon {
+      width: 28px; height: 28px;
+      background: var(--ai-gradient);
+      border-radius: 6px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px;
+    }
+    .nav-menu {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex: 1;
+    }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 6px;
+      color: rgba(255,255,255,.65);
+      font-size: 14px;
+      cursor: pointer;
+      transition: all .15s;
+      white-space: nowrap;
+    }
+    .nav-item:hover { background: rgba(255,255,255,.08); color: #fff; }
+    .nav-item.active {
+      background: rgba(255,255,255,.12);
+      color: #fff;
+      font-weight: 500;
+    }
+    .nav-item .nav-icon { font-size: 13px; opacity: .8; }
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-left: auto;
+    }
+    .nav-help {
+      display: flex; align-items: center; gap: 5px;
+      color: rgba(255,255,255,.55);
+      font-size: 13px;
+      cursor: pointer;
+      transition: color .15s;
+    }
+    .nav-help:hover { color: rgba(255,255,255,.9); }
+    .nav-avatar {
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      background: linear-gradient(135deg,#6e40c9,#3b82f6);
+      display: flex; align-items: center; justify-content: center;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* ═══════════════════════════════════════════════
+       主内容容器
+    ══════════════════════════════════════════════ */
+    .main-content {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 20px 24px 80px;
+    }
+
+    /* ═══════════════════════════════════════════════
+       面包屑 + 工具栏
+    ══════════════════════════════════════════════ */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+    .breadcrumb {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 13px; color: var(--text-secondary);
+    }
+    .breadcrumb span { cursor: pointer; }
+    .breadcrumb span:hover { color: var(--primary); }
+    .breadcrumb .sep { color: #d0d3d8; }
+    .breadcrumb .current { color: var(--text-primary); font-weight: 500; }
+    .search-bar {
+      display: flex; align-items: center; gap: 8px;
+    }
+    .search-input {
+      width: 220px;
+      height: 32px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0 12px;
+      font-size: 13px;
+      outline: none;
+      transition: border-color .15s;
+      background: #fff;
+    }
+    .search-input:focus { border-color: var(--primary); }
+    .btn {
+      height: 32px;
+      padding: 0 16px;
+      border-radius: 6px;
+      border: none;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all .15s;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover { background: #4096ff; }
+    .btn-default {
+      background: #fff;
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+    }
+    .btn-default:hover { border-color: var(--primary); color: var(--primary); }
+    .btn-link {
+      background: none; border: none; height: auto; padding: 0;
+      color: var(--primary); font-size: 13px;
+    }
+    .btn-link:hover { color: #4096ff; }
+    .feedback-btn {
+      position: fixed;
+      left: 0; top: 50%;
+      transform: translateY(-50%);
+      background: var(--primary);
+      color: #fff;
+      writing-mode: vertical-rl;
+      padding: 12px 7px;
+      border-radius: 0 6px 6px 0;
+      font-size: 12px;
+      cursor: pointer;
+      z-index: 900;
+      letter-spacing: 2px;
+      box-shadow: 2px 0 8px rgba(22,119,255,.3);
+      transition: background .15s;
+    }
+    .feedback-btn:hover { background: #4096ff; }
+
+    /* ═══════════════════════════════════════════════
+       卡片通用样式
+    ══════════════════════════════════════════════ */
+    .section { margin-bottom: 24px; }
+    .section-title {
+      font-size: 16px; font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 14px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .section-title::before {
+      content: '';
+      width: 3px; height: 16px;
+      background: var(--primary);
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+    .card {
+      background: var(--bg-card);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-card);
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    .card-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .card-title {
+      font-size: 14px; font-weight: 600;
+      color: var(--text-primary);
+      display: flex; align-items: center; gap: 6px;
+    }
+    .icon-eye { font-size: 14px; color: var(--text-secondary); cursor: pointer; }
+    .icon-eye:hover { color: var(--primary); }
+    .tag {
+      display: inline-flex; align-items: center;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .tag-blue { background: #e6f4ff; color: #1677ff; }
+    .tag-green { background: #f6ffed; color: #52c41a; }
+    .tag-orange { background: #fff7e6; color: #fa8c16; }
+    .tag-purple { background: #f9f0ff; color: #722ed1; }
+    .tag-gray { background: #f5f5f5; color: #595959; }
+
+    /* ═══════════════════════════════════════════════
+       栅格布局
+    ══════════════════════════════════════════════ */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+
+    /* ═══════════════════════════════════════════════
+       表格
+    ══════════════════════════════════════════════ */
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%; border-collapse: collapse;
+      font-size: 13px;
+    }
+    thead th {
+      background: #fafafa;
+      color: var(--text-secondary);
+      font-weight: 500;
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    tbody td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-primary);
+    }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover td { background: #fafafa; }
+    .sortable { cursor: pointer; user-select: none; }
+    .sortable:hover { color: var(--primary); }
+    .sort-icon { font-size: 10px; color: #bbb; margin-left: 2px; }
+
+    /* ═══════════════════════════════════════════════
+       统计数值块
+    ══════════════════════════════════════════════ */
+    .stats-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
+    }
+    .stat-item {
+      background: #fafbfc;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 12px 14px;
+    }
+    .stat-label { font-size: 12px; color: var(--text-secondary); margin-bottom: 4px; }
+    .stat-value { font-size: 18px; font-weight: 700; color: var(--text-primary); }
+    .stat-value.masked { filter: blur(5px); user-select: none; }
+
+    /* ═══════════════════════════════════════════════
+       基础信息 KV
+    ══════════════════════════════════════════════ */
+    .info-group { margin-bottom: 16px; }
+    .info-group-title {
+      font-size: 12px; font-weight: 600;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: .5px;
+      margin-bottom: 10px;
+    }
+    .info-kv {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px 16px;
+    }
+    .kv-item { display: flex; align-items: baseline; gap: 6px; }
+    .kv-label { font-size: 12px; color: var(--text-secondary); white-space: nowrap; }
+    .kv-value { font-size: 13px; color: var(--text-primary); }
+    .kv-value.masked { filter: blur(4px); user-select: none; }
+
+    /* ═══════════════════════════════════════════════
+       偏好兴趣 Tab
+    ══════════════════════════════════════════════ */
+    .pref-tabs { display: flex; gap: 0; margin-bottom: 16px; }
+    .pref-tab {
+      padding: 8px 18px;
+      border: 1px solid var(--border);
+      border-right: none;
+      font-size: 13px; cursor: pointer;
+      background: #fafafa; color: var(--text-secondary);
+      transition: all .15s;
+    }
+    .pref-tab:first-child { border-radius: 6px 0 0 6px; }
+    .pref-tab:last-child { border-right: 1px solid var(--border); border-radius: 0 6px 6px 0; }
+    .pref-tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .pref-panel { display: none; }
+    .pref-panel.active { display: block; }
+
+    /* ═══════════════════════════════════════════════
+       分页
+    ══════════════════════════════════════════════ */
+    .pagination {
+      display: flex; align-items: center; justify-content: flex-end;
+      gap: 4px; margin-top: 12px;
+    }
+    .page-btn {
+      min-width: 28px; height: 28px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: #fff; color: var(--text-primary);
+      font-size: 13px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: all .15s;
+    }
+    .page-btn:hover { border-color: var(--primary); color: var(--primary); }
+    .page-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .page-btn:disabled { color: #d9d9d9; cursor: not-allowed; }
+
+    /* ═══════════════════════════════════════════════
+       无权限提示
+    ══════════════════════════════════════════════ */
+    .no-perm {
+      display: flex; flex-direction: column; align-items: center;
+      padding: 40px;
+      color: var(--text-secondary);
+    }
+    .no-perm .icon { font-size: 36px; margin-bottom: 10px; opacity: .4; }
+    .no-perm .msg { font-size: 13px; margin-bottom: 12px; }
+
+    /* ═══════════════════════════════════════════════
+       响应式
+    ══════════════════════════════════════════════ */
+    @media (max-width: 900px) {
+      .grid-4 { grid-template-columns: 1fr 1fr; }
+      .info-kv { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 640px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .stats-grid { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body style="background: rgb(240, 242, 245);">
+
+<!-- ■ 左侧反馈按钮 -->
+<div class="feedback-btn" title="一键反馈" style="background: rgb(22, 119, 255); color: rgb(255, 255, 255); font-size: 12px;">一键反馈</div>
+
+<!-- ■ 顶部导航 -->
+<nav class="top-nav canva-menu" style="background: rgba(5, 11, 18, 0.92);">
+  <div class="nav-logo" style="color: rgb(255, 255, 255); font-weight: 600; font-size: 16px;">
+    <div class="logo-icon">✦</div>
+    <span style="color: rgb(255, 255, 255);">快手智相平台</span>
+  </div>
+
+  <div class="nav-menu">
+    <div class="nav-item" onclick="switchNav(this)" style="color: rgba(255, 255, 255, 0.65); font-size: 14px;">
+      <span class="nav-icon" style="color: rgba(255, 255, 255, 0.65); font-size: 13px;">🔍</span><span style="color: rgba(255, 255, 255, 0.65); font-size: 14px;">商品查询</span></div>
+    <div class="nav-item" onclick="switchNav(this)" style="color: rgba(255, 255, 255, 0.65); font-size: 14px;">
+      <span class="nav-icon" style="color: rgba(255, 255, 255, 0.65); font-size: 13px;">🧪</span><span style="color: rgba(255, 255, 255, 0.65); font-size: 14px;">测评品</span></div>
+    <div class="nav-item active" onclick="switchNav(this)" style="background: rgba(255, 255, 255, 0.12); color: rgb(255, 255, 255); font-weight: 500; font-size: 14px;">
+      <span class="nav-icon" style="color: rgb(255, 255, 255); font-size: 13px;">👤</span><span style="color: rgb(255, 255, 255); font-weight: 500; font-size: 14px;">用户画像</span></div>
+    <div class="nav-item" onclick="switchNav(this)" style="color: rgba(255, 255, 255, 0.65); font-size: 14px;">
+      <span class="nav-icon" style="color: rgba(255, 255, 255, 0.65); font-size: 13px;">💲</span><span style="color: rgba(255, 255, 255, 0.65); font-size: 14px;">品牌价格力</span></div>
+    <div class="nav-item" onclick="switchNav(this)" style="color: rgba(255, 255, 255, 0.65); font-size: 14px;">
+      <span class="nav-icon" style="color: rgba(255, 255, 255, 0.65); font-size: 13px;">📊</span><span style="color: rgba(255, 255, 255, 0.65); font-size: 14px;">品类洞察</span></div>
+  </div>
+
+  <div class="nav-right">
+    <div class="nav-help" style="color: rgba(255, 255, 255, 0.55); font-size: 13px;">
+      <span style="color: rgba(255, 255, 255, 0.55);">❓</span><span style="color: rgba(255, 255, 255, 0.55); font-size: 13px;">帮助中心</span></div>
+    <div class="nav-avatar" title="hanzhen05">韩</div>
+  </div>
+</nav>
+
+<!-- ■ 主内容区 -->
+<div class="main-content" id="mainContent">
+
+  <!-- 工具栏 -->
+  <div class="toolbar">
+    <div class="breadcrumb" style="color: rgb(140, 140, 140); font-size: 13px;">
+      <span style="color: rgb(140, 140, 140);">🏠 首页</span>
+      <span class="sep" style="color: rgb(208, 211, 216);">/</span>
+      <span style="color: rgb(140, 140, 140);">用户画像</span>
+      <span class="sep" style="color: rgb(208, 211, 216);">/</span>
+      <span class="current" style="color: rgb(31, 35, 41); font-weight: 500;">346044015</span>
+    </div>
+    <div class="search-bar">
+      <input class="search-input" type="text" placeholder="请输入用户ID" value="346044015" style="background: rgb(255, 255, 255); font-size: 13px;">
+      <button class="btn btn-primary" style="background: rgb(22, 119, 255); color: rgb(255, 255, 255); font-size: 13px;">搜 索</button>
+      <button class="btn btn-link" style="color: rgb(22, 119, 255); font-size: 13px;">权限申请</button>
+    </div>
+  </div>
+
+  <!-- ─────────────────────────────────────────
+       Section 1: 用户画像
+  ───────────────────────────────────────── -->
+  <div class="section">
+    <div class="section-title" style="color: rgb(31, 35, 41); font-weight: 600; font-size: 16px;">用户画像</div>
+
+    <!-- 用户基础信息卡片 -->
+    <div class="card" style="background: rgb(255, 255, 255);">
+      <div class="card-header">
+        <div class="card-title" style="color: rgb(31, 35, 41); font-weight: 600; font-size: 14px;"><span style="color: rgb(31, 35, 41); font-weight: 600; font-size: 14px;">用户基础信息</span><span class="icon-eye" title="点击切换脱敏" onclick="toggleMask(this)" style="color: rgb(140, 140, 140); font-size: 14px;">👁</span>
+        </div>
+        <div class="tag tag-blue" style="background: rgb(230, 244, 255); color: rgb(22, 119, 255); font-weight: 500; font-size: 12px;">ID: 346044015</div>
+      </div>
+
+      <div class="info-group">
+        <div class="info-group-title" style="color: rgb(140, 140, 140); font-weight: 600; font-size: 12px;">基础信息</div>
+        <div class="info-kv">
+          <div class="kv-item"><span class="kv-label" style="color: rgb(140, 140, 140); font-size: 12px;">性别</span><span class="kv-value masked" style="color: rgb(31, 35, 41); font-size: 13px;">女性</span></div>
+          <div class="kv-item"><span class="kv-label" style="color: rgb(140, 140, 140); font-size: 12px;">年龄段</span><span class="kv-value masked" style="color: rgb(31, 35, 41); font-size: 13px;">25-34岁</span></div>
+          <div class="kv-item"><span class="kv-label" style="color: rgb(140, 140, 140); font-size: 12px;">学历</span><span class="kv-value masked" style="color: rgb(31, 35, 41); font-size: 13px;">本科</span></div>
+          <div class="kv-item"><span class="kv-label" style="color: rgb(140, 140, 140); font-size: 12px;">职业</span><span class="kv-value masked" style="color: rgb(31, 35, 41); font-size: 13px;">白领</span></div>
+          <div class="kv-item"><span class="kv-label" style="color: rgb(140, 140, 140); font-size: 12px;">婚姻状态</span><span class="kv-value masked" style="color: rgb(31, 35, 41); font-size: 13px;">已婚</span></div>
+          <div class="kv-item"><span class="kv-label" style="color: rgb(140, 140, 140); font-size: 12px;">育儿状态</span><span class="kv-value masked" style="color: rgb(31, 35, 41); font-size: 13px;">有子女</span></div>
+          <div class="kv-item"><span class="kv-label" style="color: rgb(140, 140, 140); font-size: 12px;">是否已育</span><span class="kv-value masked" style="color: rgb(31, 35, 41); font-size: 13px;">是</span></div>
+        </div>
+      </div>
+
+      <div class="info-group">
+        <div class="info-group-title" style="color: rgb(140, 140, 140); font-weight: 600; font-size: 12px;">常住地</div>
+        <div class="info-kv">
+          <div class="kv-item"><span class="kv-label" style="color: rgb(140, 140, 140); font-size: 12px;">省</span><span class="kv-value masked" style="color: rgb(31, 35, 41); font-size: 13px;">广东省</span></div>
+          <div class="kv-item"><span class="kv-label" style="color: rgb(140, 140, 140); font-size: 12px;">市</span><span class="kv-value masked" style="color: rgb(31, 35, 41); font-size: 13px;">广州市</span></div>
+          <div class="kv-item"><span class="kv-label" style="color: rgb(140, 140, 140); font-size: 12px;">区/县</span><span class="kv-value masked" style="color: rgb(31, 35, 41); font-size: 13px;">天河区</span></div>
+          <div class="kv-item"><span class="kv-label" style="color: rgb(140, 140, 140); font-size: 12px;">城市等级</span><span class="kv-value masked" style="color: rgb(31, 35, 41); font-size: 13px;">新一线</span></div>
+        </div>
+      </div>
+
+      <div class="info-group" style="margin-bottom:0">
+        <div class="info-group-title" style="color: rgb(140, 140, 140); font-weight: 600; font-size: 12px;">设备</div>
+        <div class="info-kv">
+          <div class="kv-item"><span class="kv-label" style="color: rgb(140, 140, 140); font-size: 12px;">机型</span><span class="kv-value masked" style="color: rgb(31, 35, 41); font-size: 13px;">iPhone 15</span></div>
+          <div class="kv-item"><span class="kv-label" style="color: rgb(140, 140, 140); font-size: 12px;">参考价格</span><span class="kv-value masked" style="color: rgb(31, 35, 41); font-size: 13px;">5999元</span></div>
+          <div class="kv-item"><span class="kv-label" style="color: rgb(140, 140, 140); font-size: 12px;">系统</span><span class="kv-value masked" style="color: rgb(31, 35, 41); font-size: 13px;">iOS 17.4</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 概述卡片 -->
+    <div class="card" style="background: rgb(255, 255, 255);">
+      <div class="card-header">
+        <div class="card-title" style="color: rgb(31, 35, 41); font-weight: 600; font-size: 14px;"><span style="color: rgb(31, 35, 41); font-weight: 600; font-size: 14px;">概述</span><span class="icon-eye" onclick="toggleMask(this)" style="color: rgb(140, 140, 140); font-size: 14px;">👁</span>
+        </div>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+        <div>
+          <div class="kv-label" style="margin-bottom: 6px; color: rgb(140, 140, 140); font-size: 12px;">用户总结</div>
+          <div class="kv-value masked" style="font-size: 13px; line-height: 1.7; color: rgb(31, 35, 41);">
+            25-34岁已婚宝妈，居住广州天河，消费能力中等偏上，偏好居家日用、母婴护肤品类，价格敏感度中等，有复购习惯。
+          </div>
+        </div>
+        <div>
+          <div class="kv-label" style="margin-bottom: 6px; color: rgb(140, 140, 140); font-size: 12px;">消费特征</div>
+          <div class="kv-value masked" style="font-size: 13px; line-height: 1.7; color: rgb(31, 35, 41);">
+            月均消费3-5次，客单价30-100元，倾向活动期下单，对品牌忠诚度一般，更关注价格与实用性。
+          </div>
+        </div>
+        <div>
+          <div class="kv-label" style="margin-bottom: 6px; color: rgb(140, 140, 140); font-size: 12px;">标签</div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;">
+            <span class="tag tag-blue masked" style="background: rgb(230, 244, 255); color: rgb(22, 119, 255); font-weight: 500; font-size: 12px;">宝妈</span>
+            <span class="tag tag-green masked" style="background: rgb(246, 255, 237); color: rgb(82, 196, 26); font-weight: 500; font-size: 12px;">精打细算</span>
+            <span class="tag tag-orange masked" style="background: rgb(255, 247, 230); color: rgb(250, 140, 22); font-weight: 500; font-size: 12px;">居家达人</span>
+            <span class="tag tag-purple masked" style="background: rgb(249, 240, 255); color: rgb(114, 46, 209); font-weight: 500; font-size: 12px;">护肤爱好者</span>
+            <span class="tag tag-gray masked" style="background: rgb(245, 245, 245); color: rgb(89, 89, 89); font-weight: 500; font-size: 12px;">大容量偏好</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─────────────────────────────────────────
+       Section 2: 用户历史行为
+  ───────────────────────────────────────── -->
+  <div class="section">
+    <div class="section-title" style="color: rgb(31, 35, 41); font-weight: 600; font-size: 16px;">用户历史行为</div>
+
+    <!-- 行为统计 -->
+    <div class="card" style="background: rgb(255, 255, 255);">
+      <div class="card-header">
+        <div class="card-title" style="color: rgb(31, 35, 41); font-weight: 600; font-size: 14px;"><span style="color: rgb(31, 35, 41); font-weight: 600; font-size: 14px;">用户行为统计</span><span class="icon-eye" onclick="toggleMask(this)" style="color: rgb(140, 140, 140); font-size: 14px;">👁</span>
+        </div>
+        <div style="font-size: 12px; color: rgb(140, 140, 140);">近7天</div>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-item" style="background: rgb(250, 251, 252);">
+          <div class="stat-label" style="color: rgb(140, 140, 140); font-size: 12px;">近7天商品点击</div>
+          <div class="stat-value masked" style="color: rgb(31, 35, 41); font-weight: 700; font-size: 18px;"><span style="color: rgb(31, 35, 41); font-weight: 700; font-size: 18px;">47 </span><small style="font-size: 13px; font-weight: 400; color: rgb(31, 35, 41);">次</small></div>
+        </div>
+        <div class="stat-item" style="background: rgb(250, 251, 252);">
+          <div class="stat-label" style="color: rgb(140, 140, 140); font-size: 12px;">近7天购买</div>
+          <div class="stat-value masked" style="color: rgb(31, 35, 41); font-weight: 700; font-size: 18px;"><span style="color: rgb(31, 35, 41); font-weight: 700; font-size: 18px;">3 </span><small style="font-size: 13px; font-weight: 400; color: rgb(31, 35, 41);">次</small></div>
+        </div>
+        <div class="stat-item" style="background: rgb(250, 251, 252);">
+          <div class="stat-label" style="color: rgb(140, 140, 140); font-size: 12px;">类目搜索点击</div>
+          <div class="stat-value masked" style="color: rgb(31, 35, 41); font-weight: 700; font-size: 18px;"><span style="color: rgb(31, 35, 41); font-weight: 700; font-size: 18px;">12 </span><small style="font-size: 13px; font-weight: 400; color: rgb(31, 35, 41);">次</small></div>
+        </div>
+        <div class="stat-item" style="background: rgb(250, 251, 252);">
+          <div class="stat-label" style="color: rgb(140, 140, 140); font-size: 12px;">搜索词曝光</div>
+          <div class="stat-value masked" style="color: rgb(31, 35, 41); font-weight: 700; font-size: 18px;"><span style="color: rgb(31, 35, 41); font-weight: 700; font-size: 18px;">86 </span><small style="font-size: 13px; font-weight: 400; color: rgb(31, 35, 41);">次</small></div>
+        </div>
+        <div class="stat-item" style="background: rgb(250, 251, 252);">
+          <div class="stat-label" style="color: rgb(140, 140, 140); font-size: 12px;">短视频·有效播放</div>
+          <div class="stat-value masked" style="color: rgb(31, 35, 41); font-weight: 700; font-size: 18px;"><span style="color: rgb(31, 35, 41); font-weight: 700; font-size: 18px;">134 </span><small style="font-size: 13px; font-weight: 400; color: rgb(31, 35, 41);">次</small></div>
+        </div>
+        <div class="stat-item" style="background: rgb(250, 251, 252);">
+          <div class="stat-label" style="color: rgb(140, 140, 140); font-size: 12px;">短视频·收藏</div>
+          <div class="stat-value masked" style="color: rgb(31, 35, 41); font-weight: 700; font-size: 18px;"><span style="color: rgb(31, 35, 41); font-weight: 700; font-size: 18px;">8 </span><small style="font-size: 13px; font-weight: 400; color: rgb(31, 35, 41);">次</small></div>
+        </div>
+        <div class="stat-item" style="background: rgb(250, 251, 252);">
+          <div class="stat-label" style="color: rgb(140, 140, 140); font-size: 12px;">短视频·点赞</div>
+          <div class="stat-value masked" style="color: rgb(31, 35, 41); font-weight: 700; font-size: 18px;"><span style="color: rgb(31, 35, 41); font-weight: 700; font-size: 18px;">23 </span><small style="font-size: 13px; font-weight: 400; color: rgb(31, 35, 41);">次</small></div>
+        </div>
+        <div class="stat-item" style="background: rgb(250, 251, 252);">
+          <div class="stat-label" style="color: rgb(140, 140, 140); font-size: 12px;">ADX·广告点击</div>
+          <div class="stat-value masked" style="color: rgb(31, 35, 41); font-weight: 700; font-size: 18px;"><span style="color: rgb(31, 35, 41); font-weight: 700; font-size: 18px;">5 </span><small style="font-size: 13px; font-weight: 400; color: rgb(31, 35, 41);">条</small></div>
+        </div>
+        <div class="stat-item" style="background: rgb(250, 251, 252);">
+          <div class="stat-label" style="color: rgb(140, 140, 140); font-size: 12px;">ADX·转化</div>
+          <div class="stat-value masked" style="color: rgb(31, 35, 41); font-weight: 700; font-size: 18px;"><span style="color: rgb(31, 35, 41); font-weight: 700; font-size: 18px;">1 </span><small style="font-size: 13px; font-weight: 400; color: rgb(31, 35, 41);">条</small></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 历史类目行为 -->
+    <div class="card" style="background: rgb(255, 255, 255);">
+      <div class="card-header">
+        <div class="card-title" style="color: rgb(31, 35, 41); font-weight: 600; font-size: 14px;"><span style="color: rgb(31, 35, 41); font-weight: 600; font-size: 14px;">用户历史类目行为</span><span class="icon-eye" onclick="toggleMask(this)" style="color: rgb(140, 140, 140); font-size: 14px;">👁</span>
+        </div>
+      </div>
+      <div class="no-perm" style="color: rgb(140, 140, 140);">
+        <div class="icon" style="color: rgb(140, 140, 140); font-size: 36px;">🔒</div>
+        <div class="msg" style="color: rgb(140, 140, 140); font-size: 13px;">暂无权限查看该数据</div>
+        <button class="btn btn-primary" style="height: 28px; font-size: 12px; background: rgb(22, 119, 255); color: rgb(255, 255, 255);">申请权限</button>
+      </div>
+    </div>
+
+    <!-- 历史商品行为 -->
+    <div class="card" style="background: rgb(255, 255, 255);">
+      <div class="card-header">
+        <div class="card-title" style="color: rgb(31, 35, 41); font-weight: 600; font-size: 14px;"><span style="color: rgb(31, 35, 41); font-weight: 600; font-size: 14px;">用户历史商品行为</span><span class="icon-eye" onclick="toggleMask(this)" style="color: rgb(140, 140, 140); font-size: 14px;">👁</span>
+        </div>
+      </div>
+      <div class="no-perm" style="color: rgb(140, 140, 140);">
+        <div class="icon" style="color: rgb(140, 140, 140); font-size: 36px;">🔒</div>
+        <div class="msg" style="color: rgb(140, 140, 140); font-size: 13px;">暂无权限查看该数据</div>
+        <button class="btn btn-primary" style="height: 28px; font-size: 12px; background: rgb(22, 119, 255); color: rgb(255, 255, 255);">申请权限</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─────────────────────────────────────────
+       Section 3: 预测兴趣偏好
+  ───────────────────────────────────────── -->
+  <div class="section">
+    <div class="section-title" style="color: rgb(31, 35, 41); font-weight: 600; font-size: 16px;">预测兴趣偏好</div>
+
+    <!-- 短期/长期偏好 Tab -->
+    <div class="card" style="background: rgb(255, 255, 255);">
+      <div class="card-header">
+        <div class="card-title" style="color: rgb(31, 35, 41); font-weight: 600; font-size: 14px;"><span style="color: rgb(31, 35, 41); font-weight: 600; font-size: 14px;">兴趣偏好推荐</span><span class="icon-eye" onclick="toggleMask(this)" style="color: rgb(140, 140, 140); font-size: 14px;">👁</span>
+        </div>
+        <div class="pref-tabs">
+          <div class="pref-tab active" onclick="switchPrefTab(this,'short')" style="background: rgb(22, 119, 255); color: rgb(255, 255, 255); font-size: 13px;">短期偏好</div>
+          <div class="pref-tab" onclick="switchPrefTab(this,'long')" style="background: rgb(250, 250, 250); color: rgb(140, 140, 140); font-size: 13px;">长期偏好</div>
+        </div>
+      </div>
+
+      <!-- 短期偏好 -->
+      <div class="pref-panel active" id="short">
+        <div class="grid-3">
+          <div>
+            <div style="font-size: 12px; font-weight: 600; color: rgb(140, 140, 140); margin-bottom: 10px;">同类型推荐</div>
+            <table><thead><tr><th style="background: rgb(250, 250, 250); color: rgb(140, 140, 140); font-weight: 500;">类目</th><th style="background: rgb(250, 250, 250); color: rgb(140, 140, 140); font-weight: 500;">兴趣分</th></tr></thead>
+            <tbody>
+              <tr><td style="color: rgb(31, 35, 41);">沐浴露（其他品牌/香型）</td><td style="color: rgb(31, 35, 41);"><span class="tag tag-blue" style="background: rgb(230, 244, 255); color: rgb(22, 119, 255); font-weight: 500; font-size: 12px;">0.95</span></td></tr>
+              <tr><td style="color: rgb(31, 35, 41);">女士休闲裤（其他版型）</td><td style="color: rgb(31, 35, 41);"><span class="tag tag-blue" style="background: rgb(230, 244, 255); color: rgb(22, 119, 255); font-weight: 500; font-size: 12px;">0.92</span></td></tr>
+              <tr><td style="color: rgb(31, 35, 41);">基础护肤套装（其他品牌）</td><td style="color: rgb(31, 35, 41);"><span class="tag tag-blue" style="background: rgb(230, 244, 255); color: rgb(22, 119, 255); font-weight: 500; font-size: 12px;">0.85</span></td></tr>
+            </tbody></table>
+          </div>
+          <div>
+            <div style="font-size: 12px; font-weight: 600; color: rgb(140, 140, 140); margin-bottom: 10px;">同场景搭配</div>
+            <table><thead><tr><th style="background: rgb(250, 250, 250); color: rgb(140, 140, 140); font-weight: 500;">类目</th><th style="background: rgb(250, 250, 250); color: rgb(140, 140, 140); font-weight: 500;">兴趣分</th></tr></thead>
+            <tbody>
+              <tr><td style="color: rgb(31, 35, 41);">沐浴球/搓澡巾</td><td style="color: rgb(31, 35, 41);"><span class="tag tag-green" style="background: rgb(246, 255, 237); color: rgb(82, 196, 26); font-weight: 500; font-size: 12px;">0.88</span></td></tr>
+              <tr><td style="color: rgb(31, 35, 41);">身体乳/护手霜</td><td style="color: rgb(31, 35, 41);"><span class="tag tag-green" style="background: rgb(246, 255, 237); color: rgb(82, 196, 26); font-weight: 500; font-size: 12px;">0.82</span></td></tr>
+              <tr><td style="color: rgb(31, 35, 41);">打底裤/安全裤</td><td style="color: rgb(31, 35, 41);"><span class="tag tag-green" style="background: rgb(246, 255, 237); color: rgb(82, 196, 26); font-weight: 500; font-size: 12px;">0.78</span></td></tr>
+            </tbody></table>
+          </div>
+          <div>
+            <div style="font-size: 12px; font-weight: 600; color: rgb(140, 140, 140); margin-bottom: 10px;">同人群泛化</div>
+            <table><thead><tr><th style="background: rgb(250, 250, 250); color: rgb(140, 140, 140); font-weight: 500;">类目</th><th style="background: rgb(250, 250, 250); color: rgb(140, 140, 140); font-weight: 500;">兴趣分</th></tr></thead>
+            <tbody>
+              <tr><td style="color: rgb(31, 35, 41);">平价粉底液/气垫</td><td style="color: rgb(31, 35, 41);"><span class="tag tag-orange" style="background: rgb(255, 247, 230); color: rgb(250, 140, 22); font-weight: 500; font-size: 12px;">0.75</span></td></tr>
+              <tr><td style="color: rgb(31, 35, 41);">婴幼儿辅食机</td><td style="color: rgb(31, 35, 41);"><span class="tag tag-orange" style="background: rgb(255, 247, 230); color: rgb(250, 140, 22); font-weight: 500; font-size: 12px;">0.72</span></td></tr>
+              <tr><td style="color: rgb(31, 35, 41);">家用消毒液/清洁剂</td><td style="color: rgb(31, 35, 41);"><span class="tag tag-orange" style="background: rgb(255, 247, 230); color: rgb(250, 140, 22); font-weight: 500; font-size: 12px;">0.68</span></td></tr>
+            </tbody></table>
+          </div>
+        </div>
+      </div>
+
+      <!-- 长期偏好 -->
+      <div class="pref-panel" id="long">
+        <div class="grid-3">
+          <div>
+            <div style="font-size: 12px; font-weight: 600; color: rgb(140, 140, 140); margin-bottom: 10px;">同类型推荐</div>
+            <table><thead><tr><th style="background: rgb(250, 250, 250); color: rgb(140, 140, 140); font-weight: 500;">类目</th><th style="background: rgb(250, 250, 250); color: rgb(140, 140, 140); font-weight: 500;">兴趣分</th></tr></thead>
+            <tbody>
+              <tr><td style="color: rgb(31, 35, 41);">防晒衣/防晒袖套</td><td style="color: rgb(31, 35, 41);"><span class="tag tag-blue" style="background: rgb(230, 244, 255); color: rgb(22, 119, 255); font-weight: 500; font-size: 12px;">0.88</span></td></tr>
+              <tr><td style="color: rgb(31, 35, 41);">薄款针织开衫/空调衫</td><td style="color: rgb(31, 35, 41);"><span class="tag tag-blue" style="background: rgb(230, 244, 255); color: rgb(22, 119, 255); font-weight: 500; font-size: 12px;">0.85</span></td></tr>
+              <tr><td style="color: rgb(31, 35, 41);">小众香氛/平价香水</td><td style="color: rgb(31, 35, 41);"><span class="tag tag-blue" style="background: rgb(230, 244, 255); color: rgb(22, 119, 255); font-weight: 500; font-size: 12px;">0.80</span></td></tr>
+            </tbody></table>
+          </div>
+          <div>
+            <div style="font-size: 12px; font-weight: 600; color: rgb(140, 140, 140); margin-bottom: 10px;">同场景搭配</div>
+            <table><thead><tr><th style="background: rgb(250, 250, 250); color: rgb(140, 140, 140); font-weight: 500;">类目</th><th style="background: rgb(250, 250, 250); color: rgb(140, 140, 140); font-weight: 500;">兴趣分</th></tr></thead>
+            <tbody>
+              <tr><td style="color: rgb(31, 35, 41);">床上四件套/枕套</td><td style="color: rgb(31, 35, 41);"><span class="tag tag-green" style="background: rgb(246, 255, 237); color: rgb(82, 196, 26); font-weight: 500; font-size: 12px;">0.85</span></td></tr>
+              <tr><td style="color: rgb(31, 35, 41);">纯棉家居服/睡衣套装</td><td style="color: rgb(31, 35, 41);"><span class="tag tag-green" style="background: rgb(246, 255, 237); color: rgb(82, 196, 26); font-weight: 500; font-size: 12px;">0.82</span></td></tr>
+              <tr><td style="color: rgb(31, 35, 41);">大码女装T恤/上衣</td><td style="color: rgb(31, 35, 41);"><span class="tag tag-green" style="background: rgb(246, 255, 237); color: rgb(82, 196, 26); font-weight: 500; font-size: 12px;">0.78</span></td></tr>
+            </tbody></table>
+          </div>
+          <div>
+            <div style="font-size: 12px; font-weight: 600; color: rgb(140, 140, 140); margin-bottom: 10px;">同人群泛化</div>
+            <table><thead><tr><th style="background: rgb(250, 250, 250); color: rgb(140, 140, 140); font-weight: 500;">类目</th><th style="background: rgb(250, 250, 250); color: rgb(140, 140, 140); font-weight: 500;">兴趣分</th></tr></thead>
+            <tbody>
+              <tr><td style="color: rgb(31, 35, 41);">瑜伽垫/家用健身器材</td><td style="color: rgb(31, 35, 41);"><span class="tag tag-orange" style="background: rgb(255, 247, 230); color: rgb(250, 140, 22); font-weight: 500; font-size: 12px;">0.75</span></td></tr>
+              <tr><td style="color: rgb(31, 35, 41);">儿童益智玩具/早教绘本</td><td style="color: rgb(31, 35, 41);"><span class="tag tag-orange" style="background: rgb(255, 247, 230); color: rgb(250, 140, 22); font-weight: 500; font-size: 12px;">0.72</span></td></tr>
+              <tr><td style="color: rgb(31, 35, 41);">厨房收纳盒/置物架</td><td style="color: rgb(31, 35, 41);"><span class="tag tag-orange" style="background: rgb(255, 247, 230); color: rgb(250, 140, 22); font-weight: 500; font-size: 12px;">0.68</span></td></tr>
+            </tbody></table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 预测用户偏好SPU -->
+    <div class="card" style="background: rgb(255, 255, 255);">
+      <div class="card-header">
+        <div class="card-title" style="color: rgb(31, 35, 41); font-weight: 600; font-size: 14px;"><span style="color: rgb(31, 35, 41); font-weight: 600; font-size: 14px;">预测用户偏好SPU</span><span class="icon-eye" onclick="toggleMask(this)" style="color: rgb(140, 140, 140); font-size: 14px;">👁</span>
+        </div>
+        <span style="font-size: 12px; color: rgb(140, 140, 140);">共 24 条</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="background: rgb(250, 250, 250); color: rgb(140, 140, 140); font-weight: 500;">类目/SPU方向</th>
+              <th style="background: rgb(250, 250, 250); color: rgb(140, 140, 140); font-weight: 500;">价格区间</th>
+              <th style="background: rgb(250, 250, 250); color: rgb(140, 140, 140); font-weight: 500;">风格标签</th>
+              <th style="background: rgb(250, 250, 250); color: rgb(140, 140, 140); font-weight: 500;">品牌偏好</th>
+              <th style="background: rgb(250, 250, 250); color: rgb(140, 140, 140); font-weight: 500;">关键词</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="color: rgb(31, 35, 41);">沐浴露（其他品牌/香型）</td>
+              <td style="color: rgb(31, 35, 41);">10–30元</td>
+              <td style="color: rgb(31, 35, 41);"><span class="tag tag-gray" style="background: rgb(245, 245, 245); color: rgb(89, 89, 89); font-weight: 500; font-size: 12px;">大容量</span> <span class="tag tag-gray" style="background: rgb(245, 245, 245); color: rgb(89, 89, 89); font-weight: 500; font-size: 12px;">家庭装</span></td>
+              <td class="masked" style="color: rgb(31, 35, 41);">乌木玫瑰香</td>
+              <td class="masked" style="color: rgb(31, 35, 41);">持久留香、补水保湿</td>
+            </tr>
+            <tr>
+              <td style="color: rgb(31, 35, 41);">沐浴球/搓澡巾</td>
+              <td style="color: rgb(31, 35, 41);">5–20元</td>
+              <td style="color: rgb(31, 35, 41);"><span class="tag tag-gray" style="background: rgb(245, 245, 245); color: rgb(89, 89, 89); font-weight: 500; font-size: 12px;">耐用</span> <span class="tag tag-gray" style="background: rgb(245, 245, 245); color: rgb(89, 89, 89); font-weight: 500; font-size: 12px;">起泡丰富</span></td>
+              <td class="masked" style="color: rgb(31, 35, 41);">—</td>
+              <td class="masked" style="color: rgb(31, 35, 41);">沐浴球、起泡网</td>
+            </tr>
+            <tr>
+              <td style="color: rgb(31, 35, 41);">身体乳/护手霜</td>
+              <td style="color: rgb(31, 35, 41);">10–40元</td>
+              <td style="color: rgb(31, 35, 41);"><span class="tag tag-gray" style="background: rgb(245, 245, 245); color: rgb(89, 89, 89); font-weight: 500; font-size: 12px;">保湿</span> <span class="tag tag-gray" style="background: rgb(245, 245, 245); color: rgb(89, 89, 89); font-weight: 500; font-size: 12px;">大容量</span></td>
+              <td class="masked" style="color: rgb(31, 35, 41);">—</td>
+              <td class="masked" style="color: rgb(31, 35, 41);">保湿身体乳、香氛护手霜</td>
+            </tr>
+            <tr>
+              <td style="color: rgb(31, 35, 41);">女士休闲裤（其他版型）</td>
+              <td style="color: rgb(31, 35, 41);">20–60元</td>
+              <td style="color: rgb(31, 35, 41);"><span class="tag tag-gray" style="background: rgb(245, 245, 245); color: rgb(89, 89, 89); font-weight: 500; font-size: 12px;">直筒</span> <span class="tag tag-gray" style="background: rgb(245, 245, 245); color: rgb(89, 89, 89); font-weight: 500; font-size: 12px;">高腰</span></td>
+              <td class="masked" style="color: rgb(31, 35, 41);">—</td>
+              <td class="masked" style="color: rgb(31, 35, 41);">春季新款、直筒阔腿裤</td>
+            </tr>
+            <tr>
+              <td style="color: rgb(31, 35, 41);">打底裤/安全裤</td>
+              <td style="color: rgb(31, 35, 41);">15–40元</td>
+              <td style="color: rgb(31, 35, 41);"><span class="tag tag-gray" style="background: rgb(245, 245, 245); color: rgb(89, 89, 89); font-weight: 500; font-size: 12px;">无痕</span> <span class="tag tag-gray" style="background: rgb(245, 245, 245); color: rgb(89, 89, 89); font-weight: 500; font-size: 12px;">冰丝</span></td>
+              <td class="masked" style="color: rgb(31, 35, 41);">—</td>
+              <td class="masked" style="color: rgb(31, 35, 41);">防走光安全裤</td>
+            </tr>
+            <tr>
+              <td style="color: rgb(31, 35, 41);">大码女装T恤/上衣</td>
+              <td style="color: rgb(31, 35, 41);">20–50元</td>
+              <td style="color: rgb(31, 35, 41);"><span class="tag tag-gray" style="background: rgb(245, 245, 245); color: rgb(89, 89, 89); font-weight: 500; font-size: 12px;">宽松</span> <span class="tag tag-gray" style="background: rgb(245, 245, 245); color: rgb(89, 89, 89); font-weight: 500; font-size: 12px;">百搭</span></td>
+              <td class="masked" style="color: rgb(31, 35, 41);">—</td>
+              <td class="masked" style="color: rgb(31, 35, 41);">大码T恤女</td>
+            </tr>
+            <tr>
+              <td style="color: rgb(31, 35, 41);">基础护肤套装（其他品牌）</td>
+              <td style="color: rgb(31, 35, 41);">15–50元</td>
+              <td style="color: rgb(31, 35, 41);"><span class="tag tag-gray" style="background: rgb(245, 245, 245); color: rgb(89, 89, 89); font-weight: 500; font-size: 12px;">基础保湿</span></td>
+              <td class="masked" style="color: rgb(31, 35, 41);">—</td>
+              <td class="masked" style="color: rgb(31, 35, 41);">水乳套装</td>
+            </tr>
+            <tr>
+              <td style="color: rgb(31, 35, 41);">平价粉底液/气垫</td>
+              <td style="color: rgb(31, 35, 41);">20–60元</td>
+              <td style="color: rgb(31, 35, 41);"><span class="tag tag-gray" style="background: rgb(245, 245, 245); color: rgb(89, 89, 89); font-weight: 500; font-size: 12px;">遮瑕</span> <span class="tag tag-gray" style="background: rgb(245, 245, 245); color: rgb(89, 89, 89); font-weight: 500; font-size: 12px;">自然色</span></td>
+              <td class="masked" style="color: rgb(31, 35, 41);">—</td>
+              <td class="masked" style="color: rgb(31, 35, 41);">平价粉底液</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="pagination">
+        <button class="page-btn" disabled="" style="background: rgb(255, 255, 255); color: rgb(217, 217, 217); font-size: 13px;">‹</button>
+        <button class="page-btn active" style="background: rgb(22, 119, 255); color: rgb(255, 255, 255); font-size: 13px;">1</button>
+        <button class="page-btn" style="background: rgb(255, 255, 255); color: rgb(31, 35, 41); font-size: 13px;">2</button>
+        <button class="page-btn" style="background: rgb(255, 255, 255); color: rgb(31, 35, 41); font-size: 13px;">3</button>
+        <button class="page-btn" style="background: rgb(255, 255, 255); color: rgb(31, 35, 41); font-size: 13px;">›</button>
+      </div>
+    </div>
+
+    <!-- 站内类目与圈品 Top10 -->
+    <div class="card" style="background: rgb(255, 255, 255);">
+      <div class="card-header">
+        <div class="card-title" style="color: rgb(31, 35, 41); font-weight: 600; font-size: 14px;">站内类目与圈品 Top10</div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="background: rgb(250, 250, 250); color: rgb(140, 140, 140); font-weight: 500;">排名</th>
+              <th style="background: rgb(250, 250, 250); color: rgb(140, 140, 140); font-weight: 500;">商品</th>
+              <th style="background: rgb(250, 250, 250); color: rgb(140, 140, 140); font-weight: 500;">叶子类目</th>
+              <th style="background: rgb(250, 250, 250); color: rgb(140, 140, 140); font-weight: 500;">标价(元)</th>
+              <th style="background: rgb(250, 250, 250); color: rgb(140, 140, 140); font-weight: 500;">分值</th>
+              <th style="background: rgb(250, 250, 250); color: rgb(140, 140, 140); font-weight: 500;">近30天销量</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td style="color: rgb(31, 35, 41);"><span class="tag tag-orange" style="background: rgb(255, 247, 230); color: rgb(250, 140, 22); font-weight: 500; font-size: 12px;">1</span></td><td style="color: rgb(31, 35, 41);"><a href="#" class="canva-link" style="color: rgb(22, 119, 255);">【双层加厚】新款精油皂...</a></td><td style="color: rgb(31, 35, 41);">沐浴球/浴花</td><td style="color: rgb(31, 35, 41);">15.00</td><td style="color: rgb(31, 35, 41);">0.7504</td><td style="color: rgb(31, 35, 41);">1</td></tr>
+            <tr><td style="color: rgb(31, 35, 41);"><span class="tag tag-orange" style="background: rgb(255, 247, 230); color: rgb(250, 140, 22); font-weight: 500; font-size: 12px;">2</span></td><td style="color: rgb(31, 35, 41);"><a href="#" class="canva-link" style="color: rgb(22, 119, 255);">新品女士纯棉短袜...</a></td><td style="color: rgb(31, 35, 41);">睡衣/家居服套装</td><td style="color: rgb(31, 35, 41);">73.00</td><td style="color: rgb(31, 35, 41);">0.7446</td><td style="color: rgb(31, 35, 41);">0</td></tr>
+            <tr><td style="color: rgb(31, 35, 41);"><span class="tag tag-orange" style="background: rgb(255, 247, 230); color: rgb(250, 140, 22); font-weight: 500; font-size: 12px;">3</span></td><td style="color: rgb(31, 35, 41);"><a href="#" class="canva-link" style="color: rgb(22, 119, 255);">揉面垫加厚食品级硅胶垫...</a></td><td style="color: rgb(31, 35, 41);">瑜伽垫</td><td style="color: rgb(31, 35, 41);">54.00</td><td style="color: rgb(31, 35, 41);">0.7409</td><td style="color: rgb(31, 35, 41);">8</td></tr>
+            <tr><td style="color: rgb(31, 35, 41);"><span class="tag tag-blue" style="background: rgb(230, 244, 255); color: rgb(22, 119, 255); font-weight: 500; font-size: 12px;">4</span></td><td style="color: rgb(31, 35, 41);"><a href="#" class="canva-link" style="color: rgb(22, 119, 255);">高腰直筒牛仔裤女...</a></td><td style="color: rgb(31, 35, 41);">大码T恤</td><td style="color: rgb(31, 35, 41);">20.00</td><td style="color: rgb(31, 35, 41);">0.7627</td><td style="color: rgb(31, 35, 41);">0</td></tr>
+            <tr><td style="color: rgb(31, 35, 41);"><span class="tag tag-blue" style="background: rgb(230, 244, 255); color: rgb(22, 119, 255); font-weight: 500; font-size: 12px;">5</span></td><td style="color: rgb(31, 35, 41);"><a href="#" class="canva-link" style="color: rgb(22, 119, 255);">双头勾线笔黑色美术专用...</a></td><td style="color: rgb(31, 35, 41);">早教图书</td><td style="color: rgb(31, 35, 41);">64.00</td><td style="color: rgb(31, 35, 41);">0.7175</td><td style="color: rgb(31, 35, 41);">0</td></tr>
+            <tr><td style="color: rgb(31, 35, 41);"><span class="tag tag-blue" style="background: rgb(230, 244, 255); color: rgb(22, 119, 255); font-weight: 500; font-size: 12px;">6</span></td><td style="color: rgb(31, 35, 41);"><a href="#" class="canva-link" style="color: rgb(22, 119, 255);">防晒衣女超薄透气...</a></td><td style="color: rgb(31, 35, 41);">女士防晒服</td><td style="color: rgb(31, 35, 41);">31.00</td><td style="color: rgb(31, 35, 41);">0.7296</td><td style="color: rgb(31, 35, 41);">4</td></tr>
+            <tr><td style="color: rgb(31, 35, 41);"><span class="tag tag-gray" style="background: rgb(245, 245, 245); color: rgb(89, 89, 89); font-weight: 500; font-size: 12px;">7</span></td><td style="color: rgb(31, 35, 41);"><a href="#" class="canva-link" style="color: rgb(22, 119, 255);">鑫华凯医用高锰酸钾...</a></td><td style="color: rgb(31, 35, 41);">消毒液</td><td style="color: rgb(31, 35, 41);">36.00</td><td style="color: rgb(31, 35, 41);">0.6663</td><td style="color: rgb(31, 35, 41);">11</td></tr>
+            <tr><td style="color: rgb(31, 35, 41);"><span class="tag tag-gray" style="background: rgb(245, 245, 245); color: rgb(89, 89, 89); font-weight: 500; font-size: 12px;">8</span></td><td style="color: rgb(31, 35, 41);"><a href="#" class="canva-link" style="color: rgb(22, 119, 255);">AOEIX神经酰胺身体乳...</a></td><td style="color: rgb(31, 35, 41);">身体乳/油/喷雾</td><td style="color: rgb(31, 35, 41);">10.00</td><td style="color: rgb(31, 35, 41);">0.6279</td><td style="color: rgb(31, 35, 41);">550</td></tr>
+            <tr><td style="color: rgb(31, 35, 41);"><span class="tag tag-gray" style="background: rgb(245, 245, 245); color: rgb(89, 89, 89); font-weight: 500; font-size: 12px;">9</span></td><td style="color: rgb(31, 35, 41);"><a href="#" class="canva-link" style="color: rgb(22, 119, 255);">羊羔绒假两件打底裤女...</a></td><td style="color: rgb(31, 35, 41);">打底裤</td><td style="color: rgb(31, 35, 41);">40.00</td><td style="color: rgb(31, 35, 41);">0.7406</td><td style="color: rgb(31, 35, 41);">1</td></tr>
+            <tr><td style="color: rgb(31, 35, 41);"><span class="tag tag-gray" style="background: rgb(245, 245, 245); color: rgb(89, 89, 89); font-weight: 500; font-size: 12px;">10</span></td><td style="color: rgb(31, 35, 41);"><a href="#" class="canva-link" style="color: rgb(22, 119, 255);">厨房置物架卫生间置物架...</a></td><td style="color: rgb(31, 35, 41);">冰箱收纳盒</td><td style="color: rgb(31, 35, 41);">47.00</td><td style="color: rgb(31, 35, 41);">0.7032</td><td style="color: rgb(31, 35, 41);">2</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /main-content -->
+
+<!-- ══════════════════════════════════════════════
+     AI 智能助手悬浮按钮（Part 3 将补充完整）
+═══════════════════════════════════════════════ -->
+<div id="aiFloatBtn" onclick="openAIChat()" style="
+    position:fixed; right:28px; bottom:36px; z-index:9000;
+    width:52px; height:52px; border-radius:50%;
+    background:linear-gradient(135deg,#6e40c9,#3b82f6,#06b6d4);
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer; box-shadow:0 4px 20px rgba(109,64,201,.45);
+    transition:transform .2s,box-shadow .2s;
+    font-size:22px; color:#fff;
+  " onmouseenter="this.style.transform='scale(1.1)';this.style.boxShadow='0 6px 28px rgba(109,64,201,.6)'" onmouseleave="this.style.transform='scale(1)';this.style.boxShadow='0 4px 20px rgba(109,64,201,.45)'" title="智相AI助手">✦</div>
+
+<!-- AI 角标（未读提示） -->
+<div id="aiBadge" style="
+  position:fixed; right:22px; bottom:82px; z-index:9001;
+  background:#ff4d4f; color:#fff; font-size:10px; font-weight:700;
+  padding:2px 5px; border-radius:8px; pointer-events:none;
+">NEW</div>
+
+<!-- ══════════════════════════════════════════════
+     AI 智能助手 — 完整对话面板
+═══════════════════════════════════════════════ -->
+
+<!-- 遮罩（点击关闭） -->
+<div id="aiOverlay" onclick="closeAIChat()" style="
+  display:none; position:fixed; inset:0; z-index:8900;
+  background:rgba(0,0,0,.15); backdrop-filter:blur(2px);
+"></div>
+
+<!-- 对话主面板 -->
+<div id="aiChatPanel" style="
+  position:fixed; right:28px; bottom:100px; z-index:9100;
+  width:420px; height:620px;
+  background:#fff;
+  border-radius:16px;
+  box-shadow:0 8px 48px rgba(0,0,0,.18);
+  flex-direction:column;
+  overflow:hidden;
+  font-family:Inter,-apple-system,'PingFang SC','Microsoft YaHei',Arial,sans-serif;
+  font-size:14px;
+  display:none;
+">
+
+  <!-- ── 面板顶部 Header ── -->
+  <div id="chatHeader" style="
+    background:linear-gradient(135deg,#6e40c9 0%,#3b82f6 60%,#06b6d4 100%);
+    padding:16px 18px 14px;
+    flex-shrink:0;
+  ">
+    <div style="display:flex;align-items:center;justify-content:space-between;">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div style="width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.2);
+          display:flex;align-items:center;justify-content:center;font-size:18px;color:#fff;">✦</div>
+        <div>
+          <div style="color:#fff;font-size:15px;font-weight:600;">智相 AI 助手</div>
+          <div style="color:rgba(255,255,255,.7);font-size:11px;margin-top:1px;">品类洞察 · 商品分析 · 技能工具箱</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <div id="btnSkillBox" onclick="toggleSkillBox()" style="
+          cursor:pointer; color:rgba(255,255,255,.8); font-size:20px;
+          width:28px;height:28px;display:flex;align-items:center;justify-content:center;
+          border-radius:6px; transition:background .15s;
+        " title="技能工具箱" onmouseenter="this.style.background='rgba(255,255,255,.15)'" onmouseleave="this.style.background='transparent'">⚡</div>
+        <div onclick="minimizeAIChat()" style="
+          cursor:pointer; color:rgba(255,255,255,.8); font-size:18px;
+          width:28px;height:28px;display:flex;align-items:center;justify-content:center;
+          border-radius:6px; transition:background .15s;
+        " title="最小化" onmouseenter="this.style.background='rgba(255,255,255,.15)'" onmouseleave="this.style.background='transparent'">—</div>
+        <div onclick="closeAIChat()" style="
+          cursor:pointer; color:rgba(255,255,255,.8); font-size:18px;
+          width:28px;height:28px;display:flex;align-items:center;justify-content:center;
+          border-radius:6px; transition:background .15s;
+        " title="关闭" onmouseenter="this.style.background='rgba(255,255,255,.15)'" onmouseleave="this.style.background='transparent'">✕</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── 技能工具箱面板（可折叠） ── -->
+  <div id="skillBoxPanel" style="
+    background:#f8f9ff;
+    border-bottom:1px solid #e8eaed;
+    overflow:hidden;
+    max-height:0;
+    transition:max-height .3s ease;
+    flex-shrink:0;
+  ">
+    <div style="padding:14px 16px;">
+      <div style="font-size:12px;font-weight:600;color:#8c8c8c;margin-bottom:10px;letter-spacing:.5px;">
+        ⚡ 技能工具箱 — 快速调用
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+
+        <!-- 技能卡 1 -->
+        <div class="skill-card" onclick="useSkill('商品360洞察')" style="
+          background:#fff; border:1.5px solid #e8eaed;
+          border-radius:10px; padding:12px;
+          cursor:pointer; transition:all .15s;
+          display:flex;align-items:flex-start;gap:10px;
+        " onmouseenter="this.style.borderColor='#6e40c9';this.style.boxShadow='0 2px 10px rgba(110,64,201,.12)'" onmouseleave="this.style.borderColor='#e8eaed';this.style.boxShadow='none'">
+          <div style="font-size:22px;flex-shrink:0;">🔮</div>
+          <div>
+            <div style="font-size:13px;font-weight:600;color:#1f2329;margin-bottom:3px;">商品360洞察</div>
+            <div style="font-size:11px;color:#8c8c8c;line-height:1.5;">苞麦商品洞察、爆品货盘分析</div>
+          </div>
+        </div>
+
+        <!-- 技能卡 2 -->
+        <div class="skill-card" onclick="useSkill('品类供给分析')" style="
+          background:#fff; border:1.5px solid #e8eaed;
+          border-radius:10px; padding:12px;
+          cursor:pointer; transition:all .15s;
+          display:flex;align-items:flex-start;gap:10px;
+        " onmouseenter="this.style.borderColor='#3b82f6';this.style.boxShadow='0 2px 10px rgba(59,130,246,.12)'" onmouseleave="this.style.borderColor='#e8eaed';this.style.boxShadow='none'">
+          <div style="font-size:22px;flex-shrink:0;">📦</div>
+          <div>
+            <div style="font-size:13px;font-weight:600;color:#1f2329;margin-bottom:3px;">品类供给分析</div>
+            <div style="font-size:11px;color:#8c8c8c;line-height:1.5;">爆品货盘、站内外爆品明细</div>
+          </div>
+        </div>
+
+        <!-- 技能卡 3 -->
+        <div class="skill-card" onclick="useSkill('用户360洞察')" style="
+          background:#fff; border:1.5px solid #e8eaed;
+          border-radius:10px; padding:12px;
+          cursor:pointer; transition:all .15s;
+          display:flex;align-items:flex-start;gap:10px;
+        " onmouseenter="this.style.borderColor='#06b6d4';this.style.boxShadow='0 2px 10px rgba(6,182,212,.12)'" onmouseleave="this.style.borderColor='#e8eaed';this.style.boxShadow='none'">
+          <div style="font-size:22px;flex-shrink:0;">👤</div>
+          <div>
+            <div style="font-size:13px;font-weight:600;color:#1f2329;margin-bottom:3px;">用户360洞察</div>
+            <div style="font-size:11px;color:#8c8c8c;line-height:1.5;">智相平台用户数据洞察</div>
+          </div>
+        </div>
+
+        <!-- 技能卡 4 -->
+        <div class="skill-card" onclick="useSkill('618大促推荐')" style="
+          background:#fff; border:1.5px solid #e8eaed;
+          border-radius:10px; padding:12px;
+          cursor:pointer; transition:all .15s;
+          display:flex;align-items:flex-start;gap:10px;
+        " onmouseenter="this.style.borderColor='#fa8c16';this.style.boxShadow='0 2px 10px rgba(250,140,22,.12)'" onmouseleave="this.style.borderColor='#e8eaed';this.style.boxShadow='none'">
+          <div style="font-size:22px;flex-shrink:0;">🎯</div>
+          <div>
+            <div style="font-size:13px;font-weight:600;color:#1f2329;margin-bottom:3px;">618大促商品推荐</div>
+            <div style="font-size:11px;color:#8c8c8c;line-height:1.5;">智能圈品推荐、机会品类</div>
+          </div>
+        </div>
+
+        <!-- 技能卡 5 -->
+        <div class="skill-card" onclick="useSkill('智能生图')" style="
+          background:#fff; border:1.5px solid #e8eaed;
+          border-radius:10px; padding:12px;
+          cursor:pointer; transition:all .15s;
+          display:flex;align-items:flex-start;gap:10px;
+          grid-column:span 2;
+        " onmouseenter="this.style.borderColor='#52c41a';this.style.boxShadow='0 2px 10px rgba(82,196,26,.12)'" onmouseleave="this.style.borderColor='#e8eaed';this.style.boxShadow='none'">
+          <div style="font-size:22px;flex-shrink:0;">🎨</div>
+          <div>
+            <div style="font-size:13px;font-weight:600;color:#1f2329;margin-bottom:3px;">智能生图/视频</div>
+            <div style="font-size:11px;color:#8c8c8c;line-height:1.5;">可绎平台 · AI商品图生成 · 营销素材</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ── 消息列表区 ── -->
+  <div id="chatMessages" style="
+    flex:1; overflow-y:auto; padding:16px;
+    display:flex; flex-direction:column; gap:12px;
+    background:#f8f9fc;
+  ">
+
+    <!-- 欢迎消息 -->
+    <div style="display:flex;gap:10px;align-items:flex-start;">
+      <div style="width:32px;height:32px;border-radius:50%;
+        background:linear-gradient(135deg,#6e40c9,#3b82f6);
+        display:flex;align-items:center;justify-content:center;
+        font-size:14px;color:#fff;flex-shrink:0;">✦</div>
+      <div style="
+        background:#fff;border-radius:0 12px 12px 12px;
+        padding:12px 14px;max-width:80%;
+        box-shadow:0 1px 4px rgba(0,0,0,.08);
+        font-size:13px;color:#1f2329;line-height:1.7;
+      "><span>
+        👋 你好！我是</span><strong>智相 AI 助手</strong><span>，支持以下能力：
+        </span><ul style="margin:8px 0 0 16px;padding:0;font-size:12px;color:#595959;line-height:1.8;" class="canva-list">
+          <li><span>📊 </span><strong>数据洞察</strong><span>：品类、商品、流量全域分析</span></li>
+          <li><span>⚡ </span><strong>技能助手</strong><span>：智能报告、机会推荐、流量诊断</span></li>
+          <li><span>✅ </span><strong>任务助手</strong><span>：小二任务生成与智能执行</span></li>
+          <li><span>🎨 </span><strong>智能生成</strong><span>：商品图/视频素材一键生成</span></li>
+        </ul>
+        <div style="margin-top:10px;"><span>点击 </span><strong>⚡ 技能工具箱</strong><span> 快速发起分析，或直接输入问题开始吧！</span></div>
+      </div>
+    </div>
+
+    <!-- 快捷问题 chips -->
+    <div id="quickChips" style="display:flex;flex-wrap:wrap;gap:6px;padding-left:42px;">
+      <div class="chip" onclick="sendChip(this,'分析当前用户的偏好品类')">分析用户偏好品类</div>
+      <div class="chip" onclick="sendChip(this,'给我推荐适合该用户的商品')">推荐适合商品</div>
+      <div class="chip" onclick="sendChip(this,'生成用户画像分析报告')">生成分析报告</div>
+      <div class="chip" onclick="sendChip(this,'当前618大促有哪些机会品类？')">618机会品类</div>
+    </div>
+
+  </div>
+
+  <!-- ── 输入区 ── -->
+  <div style="
+    padding:12px 14px;
+    border-top:1px solid #eef0f4;
+    background:#fff;
+    flex-shrink:0;
+  ">
+    <!-- 当前技能标签（选中技能时显示） -->
+    <div id="activeSkillTag" style="
+      display:none; align-items:center; gap:6px;
+      padding:5px 10px; margin-bottom:8px;
+      background:#f0f7ff; border-radius:6px;
+      font-size:12px; color:#1677ff;
+    ">
+      <span id="activeSkillName">商品360洞察</span>
+      <span onclick="clearSkill()" style="cursor:pointer;color:#8c8c8c;font-size:14px;margin-left:auto;">✕</span>
+    </div>
+    <div style="display:flex;gap:8px;align-items:flex-end;">
+      <textarea id="chatInput" placeholder="输入问题，如：分析该用户最近的购买趋势…" rows="2" onkeydown="handleInputKey(event)" style="
+          flex:1; border:1.5px solid #e8eaed; border-radius:10px;
+          padding:10px 12px; font-size:13px; resize:none;
+          outline:none; font-family:inherit; line-height:1.6;
+          transition:border-color .15s;
+          max-height:100px; overflow-y:auto;
+        " onfocus="this.style.borderColor='#6e40c9'" onblur="this.style.borderColor='#e8eaed'"></textarea>
+      <button onclick="sendMessage()" style="
+        width:40px; height:40px; border-radius:10px; border:none;
+        background:linear-gradient(135deg,#6e40c9,#3b82f6);
+        color:#fff; font-size:16px; cursor:pointer;
+        display:flex;align-items:center;justify-content:center;
+        flex-shrink:0; transition:opacity .15s;
+      " title="发送 (Enter)" onmouseenter="this.style.opacity='.85'" onmouseleave="this.style.opacity='1'">➤</button>
+    </div>
+    <div style="text-align:center;font-size:11px;color:#bbb;margin-top:6px;">
+      由 Claude 提供支持 · Enter 发送 · Shift+Enter 换行
+    </div>
+  </div>
+
+</div><!-- /aiChatPanel -->
+
+
+<style>
+  /* ── AI 面板动画 ── */
+  @keyframes slideUp {
+    from { transform: translateY(20px); opacity: 0; }
+    to   { transform: translateY(0);    opacity: 1; }
+  }
+
+  /* ── 快捷 chips ── */
+  .chip {
+    padding:5px 12px; border-radius:20px;
+    background:#fff; border:1px solid #e0e4ef;
+    font-size:12px; color:#595959; cursor:pointer;
+    transition:all .15s; white-space:nowrap;
+  }
+  .chip:hover { background:#f0f0ff; border-color:#6e40c9; color:#6e40c9; }
+
+  /* ── AI 消息气泡 ── */
+  .msg-ai-bubble {
+    background:#fff; border-radius:0 12px 12px 12px;
+    padding:12px 14px; max-width:82%;
+    box-shadow:0 1px 4px rgba(0,0,0,.08);
+    font-size:13px; color:#1f2329; line-height:1.7;
+  }
+  .msg-user-bubble {
+    background:linear-gradient(135deg,#6e40c9,#3b82f6);
+    border-radius:12px 0 12px 12px;
+    padding:10px 14px; max-width:80%;
+    color:#fff; font-size:13px; line-height:1.6;
+  }
+  /* 打字指示器 */
+  .typing-dot {
+    display:inline-block; width:6px; height:6px;
+    border-radius:50%; background:#bbb; margin:0 2px;
+    animation:typingBounce 1.2s infinite;
+  }
+  .typing-dot:nth-child(2) { animation-delay:.2s; }
+  .typing-dot:nth-child(3) { animation-delay:.4s; }
+  @keyframes typingBounce {
+    0%,80%,100% { transform:translateY(0); }
+    40%         { transform:translateY(-5px); }
+  }
+
+  /* 滚动条美化 */
+  #chatMessages::-webkit-scrollbar { width:4px; }
+  #chatMessages::-webkit-scrollbar-track { background:transparent; }
+  #chatMessages::-webkit-scrollbar-thumb { background:#ddd; border-radius:4px; }
+</style>
+
+<!-- ══════════════════════════════════════════════
+     完整交互脚本
+═══════════════════════════════════════════════ -->
+<script>
+  /* ─────── 导航切换 ─────── */
+  function switchNav(el) {
+    document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+    el.classList.add('active');
+  }
+
+  /* ─────── 脱敏切换 ─────── */
+  function toggleMask(iconEl) {
+    const card = iconEl.closest('.card');
+    const maskedEls = card.querySelectorAll('.masked');
+    const isBlurred = maskedEls[0] && (getComputedStyle(maskedEls[0]).filter !== 'none' || maskedEls[0].style.filter === '');
+    // 判断当前是否已脱敏
+    const firstFilter = maskedEls[0] ? maskedEls[0].style.filter : '';
+    const nowMasked = firstFilter === '' || firstFilter.includes('blur');
+    maskedEls.forEach(el => { el.style.filter = nowMasked ? 'none' : ''; });
+    iconEl.textContent = nowMasked ? '🙈' : '👁';
+  }
+
+  /* ─────── 偏好 Tab ─────── */
+  function switchPrefTab(tabEl, panelId) {
+    tabEl.closest('.card').querySelectorAll('.pref-tab').forEach(t => t.classList.remove('active'));
+    tabEl.classList.add('active');
+    tabEl.closest('.card').querySelectorAll('.pref-panel').forEach(p => p.classList.remove('active'));
+    document.getElementById(panelId).classList.add('active');
+  }
+
+  /* ─────── AI 面板开关 ─────── */
+  let aiOpen = false;
+
+  function openAIChat() {
+    const panel = document.getElementById('aiChatPanel');
+    const overlay = document.getElementById('aiOverlay');
+    if (!aiOpen) {
+      panel.style.display = 'flex';
+      overlay.style.display = 'block';
+      document.getElementById('aiBadge').style.display = 'none';
+      aiOpen = true;
+      // 重新触发动画
+      panel.style.animation = 'none';
+      panel.offsetHeight; // reflow
+      panel.style.animation = 'slideUp .25s ease';
+    } else {
+      closeAIChat();
+    }
+  }
+
+  function closeAIChat() {
+    document.getElementById('aiChatPanel').style.display = 'none';
+    document.getElementById('aiOverlay').style.display = 'none';
+    aiOpen = false;
+  }
+
+  function minimizeAIChat() {
+    closeAIChat();
+  }
+
+  /* ─────── 技能工具箱 ─────── */
+  let skillBoxOpen = false;
+
+  function toggleSkillBox() {
+    const panel = document.getElementById('skillBoxPanel');
+    skillBoxOpen = !skillBoxOpen;
+    panel.style.maxHeight = skillBoxOpen ? '400px' : '0';
+    document.getElementById('btnSkillBox').style.background =
+      skillBoxOpen ? 'rgba(255,255,255,.2)' : 'transparent';
+  }
+
+  let currentSkill = null;
+
+  function useSkill(skillName) {
+    currentSkill = skillName;
+    // 收起工具箱
+    toggleSkillBox();
+    // 显示已选技能标签
+    const tag = document.getElementById('activeSkillTag');
+    tag.style.display = 'flex';
+    document.getElementById('activeSkillName').textContent = '⚡ ' + skillName;
+    // 聚焦输入框并填入提示
+    const input = document.getElementById('chatInput');
+    const prompts = {
+      '商品360洞察': '请帮我分析用户 346044015 的商品偏好，输出爆品推荐和货盘洞察报告',
+      '品类供给分析': '请分析该用户感兴趣的品类供给情况，包含站内外爆品数据',
+      '用户360洞察': '请生成用户 346044015 的360全景画像分析，涵盖行为、偏好、消费特征',
+      '618大促推荐': '结合618大促节点，为该用户推荐最匹配的机会品类和商品',
+      '智能生图': '请为该用户偏好的"沐浴露"品类生成一张营销主图'
+    };
+    input.value = prompts[skillName] || ('请使用' + skillName + '技能帮我分析');
+    input.focus();
+  }
+
+  function clearSkill() {
+    currentSkill = null;
+    document.getElementById('activeSkillTag').style.display = 'none';
+    document.getElementById('chatInput').value = '';
+  }
+
+  /* ─────── 消息发送 ─────── */
+  const AI_RESPONSES = {
+    '商品360洞察': `📊 **商品360洞察报告 — 用户 346044015**\n\n根据该用户近期行为数据，综合分析如下：\n\n**🔥 偏好品类 Top3**\n1. 沐浴露 / 身体护理（兴趣分 0.95）\n2. 女士休闲裤 / 大码女装（0.92）\n3. 基础护肤套装（0.85）\n\n**💡 爆品推荐**\n- AOEIX神经酰胺身体乳（10元，近30天销量550）⭐\n- 鑫华凯医用高锰酸钾（36元，11单）\n- 揉面垫加厚食品级硅胶垫（54元，8单）\n\n**📌 结论**：用户属典型"宝妈精打细算型"，客单价30-60元，建议以"大容量家庭装"切入，配合活动期曝光转化率最高。`,
+
+    '品类供给分析': `📦 **品类供给分析报告**\n\n**护肤/洗护 品类**\n- 站内在架商品：12,840件\n- 近7天新增：+234件\n- 爆品集中度：TOP50商品占类目GMV 68%\n\n**站内爆品明细（近30天）**\n| 商品 | 价格 | 销量 | 增速 |\n|------|------|------|------|\n| AOEIX身体乳 | ¥10 | 550 | +82% |\n| 沐浴精油套装 | ¥25 | 380 | +45% |\n| 保湿水乳套装 | ¥39 | 291 | +38% |\n\n**🎯 机会洞察**：用户搜索词"大容量沐浴露"近7天搜索量上涨 +156%，供给仍偏少，是当前做品的黄金窗口。`,
+
+    '用户360洞察': `👤 **用户360洞察报告 — 346044015**\n\n**基础画像**\n25-34岁已婚宝妈 · 广州天河 · iPhone用户 · 本科学历\n\n**消费特征**\n月均下单 3-5 次，客单价 ¥30-100，活动期购买概率 ×2.3\n\n**行为路径**\n搜索 → 短视频种草 → 比价 → 购买（平均决策周期 2.1 天）\n\n**近期活跃信号**\n🔍 近7天搜索"沐浴露推荐"3次 · 点击商品47次 · 购买3次\n\n**智能预警**\n⚠️ 该用户近7天购买频率较上月下降 23%，建议通过消息通知+优惠激活。`,
+
+    '618大促推荐': `🎯 **618大促机会品类推荐**\n\n结合用户画像 + 大促节点数据：\n\n**强推 Top3**\n1. 🛁 沐浴护理套装（预测转化率 +45%）\n   → 建议：大容量家庭装，满49减10\n2. 👗 夏季女装（用户有休闲裤/T恤购买意向）\n   → 建议：冰丝防晒衣，引流品定价 ¥29\n3. 🧴 护肤平价套装（刚需复购）\n   → 建议：买一送一，客单 ¥39\n\n**📅 投放建议**：6/1预售期曝光预热，6/18当天限时闪购，配合短视频种草前置7天。`,
+
+    '智能生图': `🎨 **智能生图任务已提交**\n\n正在为「沐浴露」品类生成营销主图…\n\n**生成参数**\n- 风格：清新居家 · 温暖护肤\n- 配色：米白 + 草木绿\n- 尺寸：1:1（主图）/ 9:16（短视频封面）\n\n**⏳ 预计耗时**：约 15-30 秒\n\n图片生成完成后将在此处展示，同时支持一键上传到苞麦商品主图。\n\n> 由可绎平台提供 AI 生图能力，模型：Stable Diffusion XL`
+  };
+
+  const DEFAULT_RESPONSES = [
+    `好的，让我为您分析一下。\n\n根据当前智相平台的数据，用户 **346044015** 的核心特征是：25-34岁宝妈，对沐浴护理和大码女装有较强购买意向，价格敏感区间 ¥20-60。\n\n建议您点击 **⚡ 技能工具箱** 选择具体分析技能，获取更精准的报告。`,
+    `我理解您的需求。正在结合品类洞察数据库进行分析…\n\n**初步结论**：该用户属于中等消费频次用户，最近一次活跃为今天，建议优先通过"护肤套装"品类进行触达。\n\n需要生成完整报告吗？`,
+    `收到！已调用智相数据引擎进行分析。\n\n📊 数据维度：行为数据 ✓ · 偏好预测 ✓ · 品类供给 ✓\n\n分析结果已生成，请查看上方数据板块，或我可以为您输出一份结构化报告。`
+  ];
+
+  let msgCount = 0;
+
+  function appendMessage(role, text) {
+    const container = document.getElementById('chatMessages');
+    const wrapper = document.createElement('div');
+    wrapper.style.cssText = 'display:flex;gap:10px;align-items:flex-start;' +
+      (role === 'user' ? 'flex-direction:row-reverse;' : '');
+
+    const avatar = document.createElement('div');
+    avatar.style.cssText = 'width:32px;height:32px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;';
+    if (role === 'user') {
+      avatar.style.background = 'linear-gradient(135deg,#fa8c16,#faad14)';
+      avatar.style.color = '#fff';
+      avatar.textContent = '韩';
+    } else {
+      avatar.style.background = 'linear-gradient(135deg,#6e40c9,#3b82f6)';
+      avatar.style.color = '#fff';
+      avatar.textContent = '✦';
+    }
+
+    const bubble = document.createElement('div');
+    bubble.className = role === 'user' ? 'msg-user-bubble' : 'msg-ai-bubble';
+    // 解析简单 markdown
+    bubble.innerHTML = text
+      .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+      .replace(/\n\n/g, '<br><br>')
+      .replace(/\n/g, '<br>')
+      .replace(/⭐/g, ' ⭐');
+
+    wrapper.appendChild(avatar);
+    wrapper.appendChild(bubble);
+    container.appendChild(wrapper);
+    container.scrollTop = container.scrollHeight;
+  }
+
+  function showTyping() {
+    const container = document.getElementById('chatMessages');
+    const wrapper = document.createElement('div');
+    wrapper.id = 'typingIndicator';
+    wrapper.style.cssText = 'display:flex;gap:10px;align-items:flex-start;';
+
+    const avatar = document.createElement('div');
+    avatar.style.cssText = 'width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#6e40c9,#3b82f6);display:flex;align-items:center;justify-content:center;font-size:14px;color:#fff;flex-shrink:0;';
+    avatar.textContent = '✦';
+
+    const bubble = document.createElement('div');
+    bubble.className = 'msg-ai-bubble';
+    bubble.style.padding = '12px 16px';
+    bubble.innerHTML = '<span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span>';
+
+    wrapper.appendChild(avatar);
+    wrapper.appendChild(bubble);
+    container.appendChild(wrapper);
+    container.scrollTop = container.scrollHeight;
+  }
+
+  function removeTyping() {
+    const el = document.getElementById('typingIndicator');
+    if (el) el.remove();
+  }
+
+  function sendMessage() {
+    const input = document.getElementById('chatInput');
+    const text = input.value.trim();
+    if (!text) return;
+
+    // 隐藏 chips
+    const chips = document.getElementById('quickChips');
+    if (chips) chips.style.display = 'none';
+
+    appendMessage('user', text);
+    input.value = '';
+
+    // 模拟 AI 回复
+    showTyping();
+    const delay = 1200 + Math.random() * 800;
+    setTimeout(() => {
+      removeTyping();
+      let reply;
+      if (currentSkill && AI_RESPONSES[currentSkill]) {
+        reply = AI_RESPONSES[currentSkill];
+        currentSkill = null;
+        document.getElementById('activeSkillTag').style.display = 'none';
+      } else {
+        reply = DEFAULT_RESPONSES[msgCount % DEFAULT_RESPONSES.length];
+      }
+      msgCount++;
+      appendMessage('ai', reply);
+    }, delay);
+  }
+
+  function sendChip(chipEl, text) {
+    document.getElementById('chatInput').value = text;
+    sendMessage();
+  }
+
+  function handleInputKey(e) {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      sendMessage();
+    }
+  }
+</script>
+
+
+
+</body></html>
